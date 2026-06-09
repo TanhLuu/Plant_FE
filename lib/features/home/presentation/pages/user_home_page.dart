@@ -1,12 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/constants/role_constants.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
+import '../../../plants/presentation/bloc/plant_bloc.dart';
+import '../../../plants/presentation/bloc/plant_event.dart';
+import '../../../plants/presentation/bloc/plant_state.dart';
 
-class UserHomePage extends StatelessWidget {
+class UserHomePage extends StatefulWidget {
   const UserHomePage({super.key});
+
+  @override
+  State<UserHomePage> createState() => _UserHomePageState();
+}
+
+class _UserHomePageState extends State<UserHomePage> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final bloc = context.read<PlantBloc>();
+      if (bloc.state.plants.isEmpty && bloc.state.status != PlantStatus.loading) {
+        bloc.add(const GetMyPlantsEvent());
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,164 +47,214 @@ class UserHomePage extends StatelessWidget {
         ],
       ),
       body: BlocBuilder<AuthBloc, AuthState>(
-        builder: (context, state) {
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Welcome card
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 30,
-                          backgroundColor: Colors.green.shade100,
-                          child: Icon(
-                            Icons.person,
-                            size: 35,
-                            color: Colors.green.shade700,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Xin chào!',
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              Text(
-                                'Vai trò: ${UserRole.user.name}',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Colors.grey[600],
-                                    ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Quick Actions
-                Text(
-                  'Thao tác nhanh',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                GridView.count(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.2,
+        builder: (context, authState) {
+          return BlocBuilder<PlantBloc, PlantState>(
+            builder: (context, plantState) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildActionCard(
-                      context,
-                      icon: Icons.grass,
-                      title: 'Cây của tôi',
-                      color: Colors.green,
-                      onTap: () {},
+                    _buildWelcomeCard(context, authState),
+                    const SizedBox(height: 24),
+                    _buildQuickActions(context),
+                    const SizedBox(height: 24),
+                    _buildPlantsOverview(context, plantState),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildWelcomeCard(BuildContext context, AuthState authState) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: Colors.green.shade100,
+              child: Icon(
+                Icons.person,
+                size: 35,
+                color: Colors.green.shade700,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Xin chào!',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    'Vai trò: ${UserRole.user.name}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.grey[600],
+                        ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActions(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Thao tác nhanh',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 12),
+        GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: 1.2,
+          children: [
+            _buildActionCard(
+              context,
+              icon: Icons.chat,
+              title: 'Tư vấn',
+              color: Colors.orange,
+              onTap: () {},
+            ),
+            _buildActionCard(
+              context,
+              icon: Icons.psychology,
+              title: 'AI Tư vấn',
+              color: Colors.purple,
+              onTap: () => context.push('/ai-chat'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlantsOverview(BuildContext context, PlantState plantState) {
+    final plants = plantState.plants;
+    final isLoading = plantState.isLoading;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Cây của tôi',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 12),
+        if (isLoading)
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          )
+        else if (plants.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Center(
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.eco,
+                      size: 48,
+                      color: Colors.grey[400],
                     ),
-                    _buildActionCard(
-                      context,
-                      icon: Icons.water_drop,
-                      title: 'Tưới cây',
-                      color: Colors.blue,
-                      onTap: () {},
+                    const SizedBox(height: 8),
+                    Text(
+                      'Chưa có cây nào',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Colors.grey[600],
+                          ),
                     ),
-                    _buildActionCard(
-                      context,
-                      icon: Icons.chat,
-                      title: 'Tư vấn',
-                      color: Colors.orange,
-                      onTap: () {},
-                    ),
-                    _buildActionCard(
-                      context,
-                      icon: Icons.psychology,
-                      title: 'Phân tích AI',
-                      color: Colors.purple,
-                      onTap: () {},
+                    const SizedBox(height: 8),
+                    ElevatedButton.icon(
+                      onPressed: () => context.push('/plants/add'),
+                      icon: const Icon(Icons.add),
+                      label: const Text('Thêm cây mới'),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-
-                // Plants Overview
-                Text(
-                  'Cây của tôi',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Center(
+              ),
+            ),
+          )
+        else
+          SizedBox(
+            height: 120,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: plants.length > 5 ? 5 : plants.length,
+              itemBuilder: (context, index) {
+                final plant = plants[index];
+                return Card(
+                  margin: const EdgeInsets.only(right: 12),
+                  child: InkWell(
+                    onTap: () => context.push('/plants/${plant.id}'),
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      width: 100,
+                      padding: const EdgeInsets.all(12),
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
                             Icons.eco,
-                            size: 48,
-                            color: Colors.grey[400],
+                            size: 32,
+                            color: Colors.green[400],
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Chưa có cây nào',
-                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: Colors.grey[600],
-                                ),
+                            plant.plantName,
+                            style: Theme.of(context).textTheme.bodySmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 8),
-                          ElevatedButton.icon(
-                            onPressed: () {},
-                            icon: const Icon(Icons.add),
-                            label: const Text('Thêm cây mới'),
-                          ),
+                          if (plant.currentHealthScore != null)
+                            Text(
+                              '${plant.currentHealthScore}%',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: _getHealthColor(plant.currentHealthScore!),
+                              ),
+                            ),
                         ],
                       ),
                     ),
                   ),
-                ),
-              ],
+                );
+              },
             ),
-          );
-        },
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 0,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Trang chủ',
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.grass),
-            label: 'Cây',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat),
-            label: 'Tư vấn',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Tài khoản',
-          ),
-        ],
-      ),
+      ],
     );
+  }
+
+  Color _getHealthColor(int health) {
+    if (health >= 80) return Colors.green;
+    if (health >= 50) return Colors.orange;
+    return Colors.red;
   }
 
   Widget _buildActionCard(

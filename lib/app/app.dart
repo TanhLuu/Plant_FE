@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../injection_container.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
@@ -24,7 +25,6 @@ class _PlantCareAppState extends State<PlantCareApp> {
     _authBloc = getIt<AuthBloc>();
     _appRouter = AppRouter(authBloc: _authBloc);
 
-    // Check auth status on app start
     _authBloc.add(const CheckAuthStatusEvent());
   }
 
@@ -43,6 +43,16 @@ class _PlantCareAppState extends State<PlantCareApp> {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         routerConfig: _appRouter.router,
+        locale: const Locale('vi', 'VN'),
+        supportedLocales: const [
+          Locale('vi', 'VN'),
+          Locale('en', 'US'),
+        ],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
       ),
     );
   }

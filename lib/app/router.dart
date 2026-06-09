@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/constants/role_constants.dart';
@@ -9,6 +11,12 @@ import '../features/auth/presentation/pages/register_page.dart';
 import '../features/home/presentation/pages/user_home_page.dart';
 import '../features/home/presentation/pages/expert_home_page.dart';
 import '../features/home/presentation/pages/admin_home_page.dart';
+import '../features/plants/presentation/bloc/plant_bloc.dart';
+import '../features/plants/presentation/bloc/plant_event.dart';
+import '../features/plants/presentation/pages/plant_list_page.dart';
+import '../features/plants/presentation/pages/plant_detail_page.dart';
+import '../features/plants/presentation/pages/add_edit_plant_page.dart';
+import '../features/ai_assistant/presentation/pages/ai_chat_page.dart';
 
 class AppRouter {
   final AuthBloc authBloc;
@@ -23,12 +31,10 @@ class AppRouter {
       final isLoggingIn = state.matchedLocation == '/login';
       final isRegistering = state.matchedLocation == '/register';
 
-      // If not authenticated and not on login or register page, redirect to login
       if (!isAuthenticated && !isLoggingIn && !isRegistering) {
         return '/login';
       }
 
-      // If authenticated and on login or register page, redirect based on role
       if (isAuthenticated && (isLoggingIn || isRegistering)) {
         return _getHomeRoute(authState.userRole);
       }
@@ -46,22 +52,78 @@ class AppRouter {
         builder: (context, state) => const RegisterPage(),
       ),
 
-      // Home routes - User
-      GoRoute(
-        path: '/user/home',
-        builder: (context, state) => const UserHomePage(),
+      // Main app with shared PlantBloc
+      ShellRoute(
+        builder: (context, state, child) {
+          return BlocProvider(
+            create: (_) => GetIt.I<PlantBloc>(),
+            child: MainScaffold(child: child),
+          );
+        },
+        routes: [
+          // Home routes
+          GoRoute(
+            path: '/user/home',
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: const UserHomePage(),
+            ),
+          ),
+          GoRoute(
+            path: '/expert/home',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: ExpertHomePage(),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/home',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: AdminHomePage(),
+            ),
+          ),
+
+          // Plant routes - List
+          GoRoute(
+            path: '/plants',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: PlantListPage(),
+            ),
+          ),
+        ],
       ),
 
-      // Home routes - Expert
+      // Plant routes without bottom nav - still using shared PlantBloc
       GoRoute(
-        path: '/expert/home',
-        builder: (context, state) => const ExpertHomePage(),
+        path: '/plants/add',
+        builder: (context, state) => BlocProvider.value(
+          value: context.read<PlantBloc>(),
+          child: const AddEditPlantPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/plants/:id',
+        builder: (context, state) {
+          final plantId = int.parse(state.pathParameters['id']!);
+          return BlocProvider.value(
+            value: context.read<PlantBloc>(),
+            child: PlantDetailPage(plantId: plantId),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/plants/:id/edit',
+        builder: (context, state) {
+          final plantId = int.parse(state.pathParameters['id']!);
+          return BlocProvider.value(
+            value: context.read<PlantBloc>(),
+            child: AddEditPlantPage(plantId: plantId),
+          );
+        },
       ),
 
-      // Home routes - Admin
+      // AI Chat route
       GoRoute(
-        path: '/admin/home',
-        builder: (context, state) => const AdminHomePage(),
+        path: '/ai-chat',
+        builder: (context, state) => const AIChatPage(),
       ),
     ],
   );
@@ -79,12 +141,79 @@ class AppRouter {
   }
 }
 
-// Helper class to refresh GoRouter when auth state changes
 class GoRouterRefreshStream extends ChangeNotifier {
   GoRouterRefreshStream(Stream<dynamic> stream) {
     notifyListeners();
     stream.listen((_) {
       notifyListeners();
     });
+  }
+}
+
+class MainScaffold extends StatelessWidget {
+  final Widget child;
+
+  const MainScaffold({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: const MainBottomNavBar(),
+    );
+  }
+}
+
+class MainBottomNavBar extends StatelessWidget {
+  const MainBottomNavBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).matchedLocation;
+
+    int currentIndex = 0;
+    if (location.startsWith('/plants')) {
+      currentIndex = 1;
+    }
+
+    return BottomNavigationBar(
+      currentIndex: currentIndex,
+      type: BottomNavigationBarType.fixed,
+      selectedItemColor: Colors.green,
+      unselectedItemColor: Colors.grey,
+      onTap: (index) {
+        switch (index) {
+          case 0:
+            context.go('/user/home');
+            break;
+          case 1:
+            context.go('/plants');
+            break;
+          case 2:
+            context.push('/ai-chat');
+            break;
+          case 3:
+            break;
+        }
+      },
+      items: const [
+        BottomNavigationBarItem(
+          icon: Icon(Icons.home),
+          label: 'Trang chủ',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.grass),
+          label: 'Cây',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.chat),
+          label: 'Tư vấn',
+        ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.person),
+          label: 'Tài khoản',
+        ),
+      ],
+    );
   }
 }
