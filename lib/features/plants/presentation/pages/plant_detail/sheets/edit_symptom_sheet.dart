@@ -135,7 +135,7 @@ class _EditSymptomSheetState extends State<EditSymptomSheet> {
                         ? null
                         : () {
                             context.read<SymptomBloc>().add(
-                                  UpdateSymptomEvent(
+                                  UpdateSymptomRecordEvent(
                                     plantId: widget.plantId,
                                     symptomRecordId: widget.existing.id,
                                     symptomId: _selectedSymptom!.id,

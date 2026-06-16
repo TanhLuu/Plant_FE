@@ -23,6 +23,13 @@ class ApiClient {
       ),
     );
 
+    _dio.interceptors.add(LogInterceptor(
+      requestBody: true,
+      responseBody: true,
+      error: true,
+      logPrint: (obj) => print('[API_CLIENT] $obj'),
+    ));
+
     _dio.interceptors.add(
       AuthInterceptor(
         dio: _dio,

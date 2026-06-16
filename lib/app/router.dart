@@ -45,11 +45,11 @@ class AppRouter {
       // Auth routes
       GoRoute(
         path: '/login',
-        builder: (context, state) => const LoginPage(),
+        builder: (context, state) => const LoginPageMobile(),
       ),
       GoRoute(
         path: '/register',
-        builder: (context, state) => const RegisterPage(),
+        builder: (context, state) => const RegisterPageMobile(),
       ),
 
       // Main app with shared PlantBloc

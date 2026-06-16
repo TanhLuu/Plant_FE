@@ -14,8 +14,6 @@ import 'package:plant_care_flutter/features/plants/presentation/pages/plant_deta
 import 'package:plant_care_flutter/features/plants/presentation/pages/plant_detail/widgets/plant_info_cards.dart';
 import 'package:plant_care_flutter/features/plants/presentation/pages/plant_detail/widgets/symptom_section.dart';
 import 'package:plant_care_flutter/features/symptom/presentation/bloc/symptom_bloc.dart';
-import 'package:plant_care_flutter/features/growth/presentation/bloc/growth_bloc.dart';
-import 'package:plant_care_flutter/features/plants/presentation/pages/plant_detail/widgets/growth_section.dart';
 import 'package:plant_care_flutter/injection_container.dart';
 
 class PlantDetailPage extends StatefulWidget {
@@ -53,18 +51,13 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
             ..add(GetAllSymptomsEvent())
             ..add(GetPlantSymptomsEvent(id)),
         ),
-        BlocProvider(
-          create: (_) => getIt<GrowthBloc>()..add(GetGrowthHistoryEvent(id)),
-        ),
       ],
       child: BlocConsumer<PlantBloc, PlantState>(
         listener: _onPlantStateChanged,
         builder: (context, state) {
           return BlocListener<AIAnalysisBloc, AIAnalysisState>(
-            listener: (context, aiState) => _onAnalysisStateChanged(context, state, aiState),
-            child: Builder(
-              builder: (context) => _buildContent(context, state),
-            ),
+            listener: (blocContext, aiState) => _onAnalysisStateChanged(blocContext, state, aiState),
+            child: _buildContent(context, state),
           );
         },
       ),
@@ -142,8 +135,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                   AIAnalysisSection(plantId: plant.id),
                   const SizedBox(height: 16),
                   SymptomSection(plantId: plant.id),
-                  const SizedBox(height: 16),
-                  GrowthSection(plantId: plant.id),
                   const SizedBox(height: 100),
                 ],
               ),
@@ -151,7 +142,11 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
           ),
         ],
       ),
-      floatingActionButton: PlantActionMenu(plant: plant),
+      floatingActionButton: BlocBuilder<PlantBloc, PlantState>(
+        builder: (context, state) {
+          return PlantActionMenu(plant: state.selectedPlant ?? widget.plant ?? plant);
+        },
+      ),
     );
   }
 }

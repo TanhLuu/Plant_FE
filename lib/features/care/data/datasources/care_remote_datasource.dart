@@ -17,7 +17,7 @@ class CareRemoteDataSourceImpl implements CareRemoteDataSource {
   Future<CareLogModel> logCareAction(int plantId, CreateCareLogRequestModel request) async {
     try {
       final response = await apiClient.post(
-        '${ApiConstants.care}/plant/$plantId/log',
+        ApiConstants.careLogAction(plantId),
         data: request.toJson(),
       );
 
@@ -37,7 +37,7 @@ class CareRemoteDataSourceImpl implements CareRemoteDataSource {
   @override
   Future<List<CareLogModel>> getCareHistory(int plantId) async {
     try {
-      final response = await apiClient.get('${ApiConstants.care}/plant/$plantId/history');
+      final response = await apiClient.get(ApiConstants.careLogs(plantId));
 
       final data = response.data as Map<String, dynamic>;
       if (data['success'] == true && data['data'] != null) {

@@ -16,4 +16,13 @@ enum CareActionType {
       orElse: () => CareActionType.inspected,
     );
   }
+
+  static CareActionType fromName(String name) {
+    final lower = name.toLowerCase();
+    if (lower.contains('water')) return CareActionType.watered;
+    if (lower.contains('fertiliz')) return CareActionType.fertilized;
+    if (lower.contains('repott')) return CareActionType.repotted;
+    if (lower.contains('prun')) return CareActionType.pruned;
+    return CareActionType.inspected;
+  }
 }

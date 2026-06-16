@@ -39,14 +39,14 @@ class GetPlantSymptomsEvent extends SymptomEvent {
   List<Object?> get props => [plantId];
 }
 
-class UpdateSymptomEvent extends SymptomEvent {
+class UpdateSymptomRecordEvent extends SymptomEvent {
   final int plantId;
   final int symptomRecordId;
   final int symptomId;
   final SeverityLevel? severityLevel;
   final String? notes;
 
-  const UpdateSymptomEvent({
+  const UpdateSymptomRecordEvent({
     required this.plantId,
     required this.symptomRecordId,
     required this.symptomId,
@@ -58,11 +58,11 @@ class UpdateSymptomEvent extends SymptomEvent {
   List<Object?> get props => [plantId, symptomRecordId, symptomId, severityLevel, notes];
 }
 
-class DeleteSymptomEvent extends SymptomEvent {
+class DeleteSymptomRecordEvent extends SymptomEvent {
   final int plantId;
   final int symptomRecordId;
 
-  const DeleteSymptomEvent({required this.plantId, required this.symptomRecordId});
+  const DeleteSymptomRecordEvent({required this.plantId, required this.symptomRecordId});
 
   @override
   List<Object?> get props => [plantId, symptomRecordId];
@@ -105,7 +105,7 @@ class SymptomState extends Equatable {
       status: status ?? this.status,
       symptoms: symptoms ?? this.symptoms,
       plantSymptoms: plantSymptoms ?? this.plantSymptoms,
-      errorMessage: errorMessage ?? this.errorMessage,
+      errorMessage: errorMessage,
       recorded: recorded ?? this.recorded,
       updated: updated ?? this.updated,
       deleted: deleted ?? this.deleted,
@@ -121,21 +121,21 @@ class SymptomBloc extends Bloc<SymptomEvent, SymptomState> {
   final GetAllSymptomsUseCase getAllSymptomsUseCase;
   final RecordSymptomUseCase recordSymptomUseCase;
   final GetPlantSymptomsUseCase getPlantSymptomsUseCase;
-  final UpdateSymptomUseCase updateSymptomUseCase;
-  final DeleteSymptomUseCase deleteSymptomUseCase;
+  final UpdateSymptomRecordUseCase updateSymptomRecordUseCase;
+  final DeleteSymptomRecordUseCase deleteSymptomRecordUseCase;
 
   SymptomBloc({
     required this.getAllSymptomsUseCase,
     required this.recordSymptomUseCase,
     required this.getPlantSymptomsUseCase,
-    required this.updateSymptomUseCase,
-    required this.deleteSymptomUseCase,
+    required this.updateSymptomRecordUseCase,
+    required this.deleteSymptomRecordUseCase,
   }) : super(const SymptomState()) {
     on<GetAllSymptomsEvent>(_onGetAllSymptoms);
     on<RecordSymptomEvent>(_onRecordSymptom);
     on<GetPlantSymptomsEvent>(_onGetPlantSymptoms);
-    on<UpdateSymptomEvent>(_onUpdateSymptom);
-    on<DeleteSymptomEvent>(_onDeleteSymptom);
+    on<UpdateSymptomRecordEvent>(_onUpdateSymptomRecord);
+    on<DeleteSymptomRecordEvent>(_onDeleteSymptomRecord);
     on<ClearSymptomMessagesEvent>(_onClearMessages);
   }
 
@@ -209,13 +209,13 @@ class SymptomBloc extends Bloc<SymptomEvent, SymptomState> {
     );
   }
 
-  Future<void> _onUpdateSymptom(
-    UpdateSymptomEvent event,
+  Future<void> _onUpdateSymptomRecord(
+    UpdateSymptomRecordEvent event,
     Emitter<SymptomState> emit,
   ) async {
     emit(state.copyWith(status: SymptomStatus.loading, updated: false));
 
-    final result = await updateSymptomUseCase(
+    final result = await updateSymptomRecordUseCase(
       plantId: event.plantId,
       symptomRecordId: event.symptomRecordId,
       symptomId: event.symptomId,
@@ -242,13 +242,13 @@ class SymptomBloc extends Bloc<SymptomEvent, SymptomState> {
     );
   }
 
-  Future<void> _onDeleteSymptom(
-    DeleteSymptomEvent event,
+  Future<void> _onDeleteSymptomRecord(
+    DeleteSymptomRecordEvent event,
     Emitter<SymptomState> emit,
   ) async {
     emit(state.copyWith(status: SymptomStatus.loading, deleted: false));
 
-    final result = await deleteSymptomUseCase(
+    final result = await deleteSymptomRecordUseCase(
       plantId: event.plantId,
       symptomRecordId: event.symptomRecordId,
     );

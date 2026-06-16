@@ -24,7 +24,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<LoginResponseModel> login(LoginRequestModel request) async {
     try {
       final response = await apiClient.post(
-        ApiConstants.login,
+        ApiConstants.authLogin,
         data: request.toJson(),
       );
 
@@ -48,7 +48,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<RegisterResponseModel> register(RegisterRequestModel request) async {
     try {
       final response = await apiClient.post(
-        ApiConstants.register,
+        ApiConstants.authRegister,
         data: request.toJson(),
       );
 
@@ -92,7 +92,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> logout(String refreshToken) async {
     try {
       await apiClient.post(
-        ApiConstants.logout,
+        ApiConstants.authLogout,
         data: {'refreshToken': refreshToken},
       );
     } catch (_) {

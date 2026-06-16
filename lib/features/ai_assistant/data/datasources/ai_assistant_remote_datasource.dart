@@ -16,10 +16,10 @@ class AIAssistantRemoteDataSourceImpl implements AIAssistantRemoteDataSource {
   @override
   Future<ChatMessage> sendMessage(String message) async {
     print('DEBUG: AIAssistantRemoteDataSource.sendMessage called with: $message');
-    print('DEBUG: API endpoint: ${ApiConstants.baseUrl}${ApiConstants.aiAssistantChat}');
+    print('DEBUG: API endpoint: ${ApiConstants.baseUrl}${ApiConstants.aiChat}');
     try {
       final response = await apiClient.post(
-        ApiConstants.aiAssistantChat,
+        ApiConstants.aiChat,
         data: {'Message': message},
       );
 
@@ -47,7 +47,7 @@ class AIAssistantRemoteDataSourceImpl implements AIAssistantRemoteDataSource {
     print('DEBUG: AIAssistantRemoteDataSource.clearChatHistory called');
     try {
       final response = await apiClient.delete(
-        '${ApiConstants.aiAssistantChat}/clear',
+        '${ApiConstants.aiChat}/clear',
       );
       print('DEBUG: Clear response: ${response.data}');
     } catch (e) {

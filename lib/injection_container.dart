@@ -39,11 +39,6 @@ import 'features/ai_assistant/data/datasources/ai_assistant_remote_datasource.da
 import 'features/ai_assistant/data/repositories/ai_assistant_repository_impl.dart';
 import 'features/ai_assistant/domain/repositories/ai_assistant_repository.dart';
 import 'features/ai_assistant/presentation/bloc/ai_chat_bloc.dart';
-import 'features/growth/data/datasources/growth_remote_datasource.dart';
-import 'features/growth/data/repositories/growth_repository_impl.dart';
-import 'features/growth/domain/repositories/growth_repository.dart';
-import 'features/growth/domain/usecases/growth_usecases.dart';
-import 'features/growth/presentation/bloc/growth_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -199,8 +194,8 @@ Future<void> initDependencies() async {
   getIt.registerLazySingleton(() => GetAllSymptomsUseCase(getIt()));
   getIt.registerLazySingleton(() => RecordSymptomUseCase(getIt()));
   getIt.registerLazySingleton(() => GetPlantSymptomsUseCase(getIt()));
-  getIt.registerLazySingleton(() => UpdateSymptomUseCase(getIt()));
-  getIt.registerLazySingleton(() => DeleteSymptomUseCase(getIt()));
+  getIt.registerLazySingleton(() => UpdateSymptomRecordUseCase(getIt()));
+  getIt.registerLazySingleton(() => DeleteSymptomRecordUseCase(getIt()));
 
   // Symptom Feature - BLoC
   getIt.registerFactory<SymptomBloc>(
@@ -208,8 +203,8 @@ Future<void> initDependencies() async {
       getAllSymptomsUseCase: getIt(),
       recordSymptomUseCase: getIt(),
       getPlantSymptomsUseCase: getIt(),
-      updateSymptomUseCase: getIt(),
-      deleteSymptomUseCase: getIt(),
+      updateSymptomRecordUseCase: getIt(),
+      deleteSymptomRecordUseCase: getIt(),
     ),
   );
 
@@ -226,27 +221,5 @@ Future<void> initDependencies() async {
   // AI Assistant Feature - BLoC (singleton để giữ chat history khi thoát)
   getIt.registerLazySingleton<AIChatBloc>(
     () => AIChatBloc(repository: getIt()),
-  );
-
-  // Growth Feature - Data Sources
-  getIt.registerLazySingleton<GrowthRemoteDataSource>(
-    () => GrowthRemoteDataSourceImpl(apiClient: getIt()),
-  );
-
-  // Growth Feature - Repository
-  getIt.registerLazySingleton<GrowthRepository>(
-    () => GrowthRepositoryImpl(remoteDataSource: getIt()),
-  );
-
-  // Growth Feature - Use Cases
-  getIt.registerLazySingleton(() => LogGrowthUseCase(getIt()));
-  getIt.registerLazySingleton(() => GetGrowthHistoryUseCase(getIt()));
-
-  // Growth Feature - BLoC
-  getIt.registerFactory<GrowthBloc>(
-    () => GrowthBloc(
-      logGrowthUseCase: getIt(),
-      getGrowthHistoryUseCase: getIt(),
-    ),
   );
 }

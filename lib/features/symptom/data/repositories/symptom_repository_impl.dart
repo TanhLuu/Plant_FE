@@ -50,7 +50,7 @@ class SymptomRepositoryImpl implements SymptomRepository {
   }
 
   @override
-  Future<Either<Failure, PlantSymptom>> updateSymptom(
+  Future<Either<Failure, PlantSymptom>> updateSymptomRecord(
     int plantId,
     int symptomRecordId,
     int symptomId,
@@ -63,7 +63,7 @@ class SymptomRepositoryImpl implements SymptomRepository {
         severityLevel: severityLevel?.index,
         notes: notes,
       );
-      final result = await remoteDataSource.updateSymptom(plantId, symptomRecordId, request);
+      final result = await remoteDataSource.updateSymptomRecord(plantId, symptomRecordId, request);
       return Right(result);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -75,9 +75,9 @@ class SymptomRepositoryImpl implements SymptomRepository {
   }
 
   @override
-  Future<Either<Failure, void>> deleteSymptom(int plantId, int symptomRecordId) async {
+  Future<Either<Failure, void>> deleteSymptomRecord(int plantId, int symptomRecordId) async {
     try {
-      await remoteDataSource.deleteSymptom(plantId, symptomRecordId);
+      await remoteDataSource.deleteSymptomRecord(plantId, symptomRecordId);
       return const Right(null);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

@@ -28,14 +28,28 @@ class PlantSymptomModel extends PlantSymptom {
   });
 
   factory PlantSymptomModel.fromJson(Map<String, dynamic> json) {
+    SeverityLevel? severity;
+    if (json['severityLevel'] != null) {
+      final value = json['severityLevel'];
+      if (value is int) {
+        severity = SeverityLevel.values[value.clamp(0, SeverityLevel.values.length - 1)];
+      } else if (value is String) {
+        final str = value.toLowerCase();
+        if (str.contains('mild') || str == '0') {
+          severity = SeverityLevel.mild;
+        } else if (str.contains('moderate') || str == '1') {
+          severity = SeverityLevel.moderate;
+        } else if (str.contains('severe') || str == '2') {
+          severity = SeverityLevel.severe;
+        }
+      }
+    }
     return PlantSymptomModel(
       id: json['id'] as int,
       plantId: json['plantId'] as int,
       symptomId: json['symptomId'] as int,
       symptomName: json['symptomName'] as String?,
-      severityLevel: json['severityLevel'] != null
-          ? SeverityLevel.values[(json['severityLevel'] as int).clamp(0, SeverityLevel.values.length - 1)]
-          : null,
+      severityLevel: severity,
       notes: json['notes'] as String?,
       recordedAt: DateTime.parse(json['recordedAt'] as String),
     );

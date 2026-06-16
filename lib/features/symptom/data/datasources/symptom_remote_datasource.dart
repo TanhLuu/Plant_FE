@@ -3,14 +3,11 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/symptom_models.dart';
 
-import '../../domain/entities/symptom_entity.dart';
-import '../models/symptom_models.dart';
-
 abstract class SymptomRemoteDataSource {
   Future<List<SymptomModel>> getAllSymptoms();
   Future<PlantSymptomModel> recordSymptom(int plantId, RecordSymptomRequestModel request);
-  Future<PlantSymptomModel> updateSymptom(int plantId, int symptomRecordId, RecordSymptomRequestModel request);
-  Future<void> deleteSymptom(int plantId, int symptomRecordId);
+  Future<PlantSymptomModel> updateSymptomRecord(int plantId, int symptomRecordId, RecordSymptomRequestModel request);
+  Future<void> deleteSymptomRecord(int plantId, int symptomRecordId);
   Future<List<PlantSymptomModel>> getPlantSymptoms(int plantId);
 }
 
@@ -22,7 +19,7 @@ class SymptomRemoteDataSourceImpl implements SymptomRemoteDataSource {
   @override
   Future<List<SymptomModel>> getAllSymptoms() async {
     try {
-      final response = await apiClient.get(ApiConstants.symptoms);
+      final response = await apiClient.get(ApiConstants.careSymptomsList);
 
       final data = response.data as Map<String, dynamic>;
       if (data['success'] == true && data['data'] != null) {
@@ -43,13 +40,23 @@ class SymptomRemoteDataSourceImpl implements SymptomRemoteDataSource {
   Future<PlantSymptomModel> recordSymptom(int plantId, RecordSymptomRequestModel request) async {
     try {
       final response = await apiClient.post(
-        '${ApiConstants.care}/plant/$plantId/symptom',
+        ApiConstants.plantSymptom(plantId),
         data: request.toJson(),
       );
 
       final data = response.data as Map<String, dynamic>;
-      if (data['success'] == true && data['data'] != null) {
-        return PlantSymptomModel.fromJson(data['data'] as Map<String, dynamic>);
+      if (data['success'] == true) {
+        if (data['data'] != null) {
+          return PlantSymptomModel.fromJson(data['data'] as Map<String, dynamic>);
+        }
+        return PlantSymptomModel(
+          id: 0,
+          plantId: plantId,
+          symptomId: request.symptomId,
+          severityLevel: null,
+          notes: request.notes,
+          recordedAt: DateTime.now(),
+        );
       }
       throw ServerException(message: data['message'] ?? 'Failed to record symptom');
     } on ServerException {
@@ -60,10 +67,10 @@ class SymptomRemoteDataSourceImpl implements SymptomRemoteDataSource {
   }
 
   @override
-  Future<PlantSymptomModel> updateSymptom(int plantId, int symptomRecordId, RecordSymptomRequestModel request) async {
+  Future<PlantSymptomModel> updateSymptomRecord(int plantId, int symptomRecordId, RecordSymptomRequestModel request) async {
     try {
       final response = await apiClient.put(
-        '${ApiConstants.care}/plant/$plantId/symptom/$symptomRecordId',
+        ApiConstants.plantSymptomById(plantId, symptomRecordId),
         data: request.toJson(),
       );
 
@@ -80,10 +87,10 @@ class SymptomRemoteDataSourceImpl implements SymptomRemoteDataSource {
   }
 
   @override
-  Future<void> deleteSymptom(int plantId, int symptomRecordId) async {
+  Future<void> deleteSymptomRecord(int plantId, int symptomRecordId) async {
     try {
       final response = await apiClient.delete(
-        '${ApiConstants.care}/plant/$plantId/symptom/$symptomRecordId',
+        ApiConstants.plantSymptomById(plantId, symptomRecordId),
       );
 
       final data = response.data as Map<String, dynamic>;
@@ -100,7 +107,7 @@ class SymptomRemoteDataSourceImpl implements SymptomRemoteDataSource {
   @override
   Future<List<PlantSymptomModel>> getPlantSymptoms(int plantId) async {
     try {
-      final response = await apiClient.get('${ApiConstants.care}/plant/$plantId/symptoms');
+      final response = await apiClient.get(ApiConstants.careSymptoms(plantId));
 
       final data = response.data as Map<String, dynamic>;
       if (data['success'] == true && data['data'] != null) {

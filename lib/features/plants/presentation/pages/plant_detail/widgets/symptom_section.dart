@@ -17,6 +17,7 @@ class SymptomSection extends StatelessWidget {
       listenWhen: (prev, curr) =>
           prev.updated != curr.updated ||
           prev.deleted != curr.deleted ||
+          prev.recorded != curr.recorded ||
           prev.errorMessage != curr.errorMessage,
       listener: (context, state) {
         if (state.updated) {
@@ -224,7 +225,7 @@ class _SymptomTile extends StatelessWidget {
             onPressed: () {
               Navigator.pop(dialogContext);
               context.read<SymptomBloc>().add(
-                    DeleteSymptomEvent(plantId: plantId, symptomRecordId: symptom.id),
+                    DeleteSymptomRecordEvent(plantId: plantId, symptomRecordId: symptom.id),
                   );
             },
             style: TextButton.styleFrom(foregroundColor: Colors.red),

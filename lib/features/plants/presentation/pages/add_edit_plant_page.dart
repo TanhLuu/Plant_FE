@@ -45,24 +45,6 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_isEditing && widget.plant?.speciesId != null && _selectedSpecies == null) {
-      final speciesState = context.read<SpeciesBloc>().state;
-      if (speciesState.speciesList.isNotEmpty) {
-        final matchingSpecies = speciesState.speciesList.where(
-          (s) => s.id == widget.plant!.speciesId,
-        ).firstOrNull;
-        if (matchingSpecies != null) {
-          setState(() {
-            _selectedSpecies = matchingSpecies;
-          });
-        }
-      }
-    }
-  }
-
-  @override
   void dispose() {
     _locationController.dispose();
     _imageUrlController.dispose();

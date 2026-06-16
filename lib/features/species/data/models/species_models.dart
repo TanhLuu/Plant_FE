@@ -19,7 +19,7 @@ class SpeciesModel extends Species {
       description: json['description'] as String?,
       imageUrl: json['imageUrl'] as String? ?? json['ImageUrl'] as String?,
       careInstructions: json['careInstructions'] as String? ?? json['CareInstructions'] as String?,
-      wateringFrequency: json['wateringFrequency'] as String? ?? 
+      wateringFrequency: json['wateringFrequency'] as String? ??
           json['recommendedWaterIntervalDays']?.toString() ??
           json['RecommendedWaterIntervalDays']?.toString(),
       sunlightRequirement: json['sunlightRequirement'] as String? ?? json['RecommendedLightLevel'] as String?,

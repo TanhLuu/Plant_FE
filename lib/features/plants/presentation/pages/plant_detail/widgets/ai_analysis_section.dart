@@ -22,6 +22,7 @@ class _AIAnalysisSectionState extends State<AIAnalysisSection> {
     super.initState();
     // Load history when widget is created
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      print('[UI] AIAnalysisSection initState, plantId: ${widget.plantId}');
       context.read<AIAnalysisBloc>().add(GetAnalysisHistoryEvent(widget.plantId));
     });
   }
@@ -30,6 +31,13 @@ class _AIAnalysisSectionState extends State<AIAnalysisSection> {
   Widget build(BuildContext context) {
     return BlocBuilder<AIAnalysisBloc, AIAnalysisState>(
       builder: (context, state) {
+        // Debug: print first item to verify data
+        if (state.analysisHistory.isNotEmpty) {
+          final first = state.analysisHistory.first;
+          print('[UI] First item - id: ${first.id}, score: ${first.healthScore}, insight: ${first.insight?.substring(0, first.insight!.length > 20 ? 20 : first.insight!.length)}');
+        }
+        print('[UI] AIAnalysisSection build - status: ${state.status}, history count: ${state.analysisHistory.length}');
+        
         return Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -85,7 +93,7 @@ class _AIAnalysisSectionState extends State<AIAnalysisSection> {
                   ],
                 ),
                 const Divider(),
-                if (state.status == AIAnalysisStatus.loading)
+                if (state.status == AIAnalysisStatus.loading && state.analysisHistory.isEmpty)
                   const Center(
                     child: Padding(
                       padding: EdgeInsets.all(20),

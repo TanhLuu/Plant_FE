@@ -38,10 +38,10 @@ class GetPlantSymptomsUseCase {
   }
 }
 
-class UpdateSymptomUseCase {
+class UpdateSymptomRecordUseCase {
   final SymptomRepository repository;
 
-  UpdateSymptomUseCase(this.repository);
+  UpdateSymptomRecordUseCase(this.repository);
 
   Future<Either<Failure, PlantSymptom>> call({
     required int plantId,
@@ -50,16 +50,16 @@ class UpdateSymptomUseCase {
     SeverityLevel? severityLevel,
     String? notes,
   }) {
-    return repository.updateSymptom(plantId, symptomRecordId, symptomId, severityLevel, notes);
+    return repository.updateSymptomRecord(plantId, symptomRecordId, symptomId, severityLevel, notes);
   }
 }
 
-class DeleteSymptomUseCase {
+class DeleteSymptomRecordUseCase {
   final SymptomRepository repository;
 
-  DeleteSymptomUseCase(this.repository);
+  DeleteSymptomRecordUseCase(this.repository);
 
   Future<Either<Failure, void>> call({required int plantId, required int symptomRecordId}) {
-    return repository.deleteSymptom(plantId, symptomRecordId);
+    return repository.deleteSymptomRecord(plantId, symptomRecordId);
   }
 }
