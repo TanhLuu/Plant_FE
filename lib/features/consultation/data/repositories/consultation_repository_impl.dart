@@ -22,4 +22,9 @@ class ConsultationRepositoryImpl implements ConsultationRepository {
       CreateConsultationModel request) async {
     return await _remoteDataSource.createConsultation(request);
   }
+
+  @override
+  Future<ConsultationModel> getOrCreateActiveConsultation(int expertId) async {
+    return await _remoteDataSource.getOrCreateActiveConsultation(expertId);
+  }
 }

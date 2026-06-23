@@ -1,6 +1,6 @@
 import '../datasources/admin_remote_datasource.dart';
 import '../models/admin_models.dart';
-import 'consultation_models.dart';
+import '../models/consultation_models.dart';
 
 class AdminRepository {
   final AdminRemoteDataSource _remoteDataSource;

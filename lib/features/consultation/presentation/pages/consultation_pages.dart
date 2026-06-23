@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import '../../data/models/consultation_models.dart';
 import '../bloc/consultation_bloc.dart';
 import '../bloc/consultation_event.dart';
 import '../bloc/consultation_state.dart';
+import '../bloc/chat_bloc.dart';
+import 'expert_chat_page.dart';
 
 class ConsultationListPage extends StatelessWidget {
   const ConsultationListPage({super.key});
@@ -65,10 +68,13 @@ class ConsultationListPage extends StatelessWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
-          Navigator.push(
-            context,
+          final bloc = context.read<ConsultationBloc>();
+          Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
-              builder: (context) => const CreateConsultationPage(),
+              builder: (context) => BlocProvider.value(
+                value: bloc,
+                child: const CreateConsultationPage(),
+              ),
             ),
           );
         },
@@ -120,8 +126,7 @@ class _ConsultationCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
         onTap: () {
-          Navigator.push(
-            context,
+          Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) =>
                   ConsultationDetailPage(consultation: consultation),
@@ -552,6 +557,43 @@ class ConsultationDetailPage extends StatelessWidget {
                         ),
                       ],
                     ],
+                  ),
+                ),
+              ),
+            ],
+            // Nút mở chat - chỉ hiển thị khi có expert được giao và phiên đang hoạt động
+            if (consultation.expertId != null &&
+                (consultation.status.toLowerCase() == 'in_progress' ||
+                    consultation.status.toLowerCase() == 'completed')) ...[
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider<ChatBloc>(
+                          create: (_) => GetIt.I<ChatBloc>(),
+                          child: ExpertChatPage(
+                            consultationId: consultation.id,
+                            expertUserId: consultation.expertId!,
+                            expertName: consultation.expertName ?? 'Chuyên gia',
+                            expertSpecialty: 'Chuyên gia cây trồng',
+                            expertAvatarUrl: null,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.chat),
+                  label: const Text('Mở Chat với Chuyên gia'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.green.shade600,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),

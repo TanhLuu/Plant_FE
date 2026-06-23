@@ -166,8 +166,7 @@ class _ExpertConsultationCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 16),
       child: InkWell(
         onTap: () {
-          Navigator.push(
-            context,
+          Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (context) =>
                   ExpertConsultationDetailPage(consultation: consultation),

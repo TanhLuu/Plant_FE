@@ -127,8 +127,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   'Quản lý Users',
                   Icons.people,
                   Colors.blue,
-                  () => Navigator.push(
-                    context,
+                  () => Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute(
                       builder: (context) => const AdminUsersPage(),
                     ),
@@ -141,8 +140,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   'Quản lý Experts',
                   Icons.support_agent,
                   Colors.green,
-                  () => Navigator.push(
-                    context,
+                  () => Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute(
                       builder: (context) => const AdminExpertsPage(),
                     ),
@@ -155,8 +153,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   'Quản lý Consultations',
                   Icons.question_answer,
                   Colors.orange,
-                  () => Navigator.push(
-                    context,
+                  () => Navigator.of(context, rootNavigator: true).push(
                     MaterialPageRoute(
                       builder: (context) => const AdminConsultationsPage(),
                     ),

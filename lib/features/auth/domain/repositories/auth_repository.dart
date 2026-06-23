@@ -17,6 +17,16 @@ abstract class AuthRepository {
   Future<Either<Failure, User>> getCurrentUser();
 
   Future<Either<Failure, void>> logout();
+
+  Future<Either<Failure, User>> updateProfile({
+    required String fullName,
+    String? avatarUrl,
+  });
+
+  Future<Either<Failure, void>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }
 
 class LoginResult {

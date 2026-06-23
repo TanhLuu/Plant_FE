@@ -46,3 +46,37 @@ class CheckAuthStatusEvent extends AuthEvent {
 class GetCurrentUserEvent extends AuthEvent {
   const GetCurrentUserEvent();
 }
+
+class UpdateProfileEvent extends AuthEvent {
+  final String fullName;
+  final String? avatarUrl;
+
+  const UpdateProfileEvent({
+    required this.fullName,
+    this.avatarUrl,
+  });
+
+  @override
+  List<Object?> get props => [fullName, avatarUrl];
+}
+
+class ResetProfileStatusEvent extends AuthEvent {
+  const ResetProfileStatusEvent();
+}
+
+class ChangePasswordEvent extends AuthEvent {
+  final String currentPassword;
+  final String newPassword;
+
+  const ChangePasswordEvent({
+    required this.currentPassword,
+    required this.newPassword,
+  });
+
+  @override
+  List<Object?> get props => [currentPassword, newPassword];
+}
+
+class ResetPasswordStatusEvent extends AuthEvent {
+  const ResetPasswordStatusEvent();
+}

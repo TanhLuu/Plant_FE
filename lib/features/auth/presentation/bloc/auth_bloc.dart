@@ -3,6 +3,8 @@ import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/register_usecase.dart';
 import '../../domain/usecases/logout_usecase.dart';
 import '../../domain/usecases/get_current_user_usecase.dart';
+import '../../domain/usecases/update_profile_usecase.dart';
+import '../../domain/usecases/change_password_usecase.dart';
 import '../../data/datasources/auth_local_datasource.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -12,6 +14,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final RegisterUseCase registerUseCase;
   final LogoutUseCase logoutUseCase;
   final GetCurrentUserUseCase getCurrentUserUseCase;
+  final UpdateProfileUseCase updateProfileUseCase;
+  final ChangePasswordUseCase changePasswordUseCase;
   final AuthLocalDataSource localDataSource;
 
   AuthBloc({
@@ -19,6 +23,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.registerUseCase,
     required this.logoutUseCase,
     required this.getCurrentUserUseCase,
+    required this.updateProfileUseCase,
+    required this.changePasswordUseCase,
     required this.localDataSource,
   }) : super(const AuthState()) {
     on<LoginEvent>(_onLogin);
@@ -26,6 +32,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<LogoutEvent>(_onLogout);
     on<CheckAuthStatusEvent>(_onCheckAuthStatus);
     on<GetCurrentUserEvent>(_onGetCurrentUser);
+    on<UpdateProfileEvent>(_onUpdateProfile);
+    on<ResetProfileStatusEvent>(_onResetProfileStatus);
+    on<ChangePasswordEvent>(_onChangePassword);
+    on<ResetPasswordStatusEvent>(_onResetPasswordStatus);
   }
 
   Future<void> _onLogin(
@@ -53,6 +63,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             status: AuthStatus.authenticated,
             userRole: user.role,
             userId: user.id,
+            user: user,
           ));
         } else {
           emit(state.copyWith(
@@ -114,6 +125,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         userRole: userRole,
         userId: userId,
       ));
+
+      // Fetch latest user details from remote in background
+      final result = await getCurrentUserUseCase();
+      result.fold(
+        (failure) {
+          // If session expired or unauthorized on the backend, trigger logout
+          if (failure.message.contains('Session expired') ||
+              failure.message.contains('Unauthorized')) {
+            add(const LogoutEvent());
+          }
+        },
+        (user) {
+          emit(state.copyWith(
+            status: AuthStatus.authenticated,
+            userRole: user.role,
+            userId: user.id,
+            user: user,
+          ));
+        },
+      );
     } else {
       emit(state.copyWith(status: AuthStatus.unauthenticated));
     }
@@ -136,8 +167,76 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           status: AuthStatus.authenticated,
           userRole: user.role,
           userId: user.id,
+          user: user,
         ),
       ),
     );
+  }
+
+  Future<void> _onUpdateProfile(
+    UpdateProfileEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(profileStatus: ProfileStatus.updating));
+
+    final result = await updateProfileUseCase(
+      fullName: event.fullName,
+      avatarUrl: event.avatarUrl,
+    );
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          profileStatus: ProfileStatus.failure,
+          errorMessage: failure.message,
+        ),
+      ),
+      (updatedUser) => emit(
+        state.copyWith(
+          profileStatus: ProfileStatus.success,
+          user: updatedUser,
+        ),
+      ),
+    );
+  }
+
+  void _onResetProfileStatus(
+    ResetProfileStatusEvent event,
+    Emitter<AuthState> emit,
+  ) {
+    emit(state.copyWith(profileStatus: ProfileStatus.initial));
+  }
+
+  Future<void> _onChangePassword(
+    ChangePasswordEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(passwordStatus: PasswordStatus.updating));
+
+    final result = await changePasswordUseCase(
+      currentPassword: event.currentPassword,
+      newPassword: event.newPassword,
+    );
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          passwordStatus: PasswordStatus.failure,
+          errorMessage: failure.message,
+        ),
+      ),
+      (_) => emit(
+        state.copyWith(
+          passwordStatus: PasswordStatus.success,
+        ),
+      ),
+    );
+  }
+
+  void _onResetPasswordStatus(
+    ResetPasswordStatusEvent event,
+    Emitter<AuthState> emit,
+  ) {
+    emit(state.copyWith(passwordStatus: PasswordStatus.initial));
   }
 }

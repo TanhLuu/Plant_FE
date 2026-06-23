@@ -9,6 +9,14 @@ abstract class AuthRemoteDataSource {
   Future<RegisterResponseModel> register(RegisterRequestModel request);
   Future<UserModel> getCurrentUser();
   Future<void> logout(String refreshToken);
+  Future<UserModel> updateProfile({
+    required String fullName,
+    String? avatarUrl,
+  });
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -97,6 +105,64 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       );
     } catch (_) {
       // Ignore logout errors
+    }
+  }
+
+  @override
+  Future<UserModel> updateProfile({
+    required String fullName,
+    String? avatarUrl,
+  }) async {
+    try {
+      final response = await apiClient.put(
+        ApiConstants.userProfile,
+        data: {
+          'fullName': fullName,
+          'avatarUrl': avatarUrl,
+        },
+      );
+
+      final data = response.data as Map<String, dynamic>;
+      if (data['success'] == true) {
+        return UserModel.fromJson(data['data'] as Map<String, dynamic>);
+      }
+
+      throw ServerException(
+        message: data['message'] ?? 'Failed to update profile',
+      );
+    } on ServerException {
+      rethrow;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await apiClient.post(
+        ApiConstants.userChangePassword,
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+        },
+      );
+
+      final data = response.data as Map<String, dynamic>;
+      if (data['success'] == true) {
+        return;
+      }
+
+      throw ServerException(
+        message: data['message'] ?? 'Failed to change password',
+      );
+    } on ServerException {
+      rethrow;
+    } catch (e) {
+      throw ServerException(message: e.toString());
     }
   }
 }

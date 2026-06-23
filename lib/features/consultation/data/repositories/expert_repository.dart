@@ -1,4 +1,4 @@
-import '../../consultation/data/models/consultation_models.dart';
+import '../models/consultation_models.dart';
 import '../datasources/expert_remote_datasource.dart';
 
 class ExpertRepository {

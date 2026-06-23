@@ -224,7 +224,12 @@ class _RegisterPageMobileState extends State<RegisterPageMobile> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) return 'Vui lòng nhập mật khẩu';
-              if (value.length < 6) return 'Mật khẩu phải có ít nhất 6 ký tự';
+              if (value.length < 8) {
+                return 'Mật khẩu phải có ít nhất 8 ký tự';
+              }
+              if (!RegExp(r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).*$').hasMatch(value)) {
+                return 'Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt';
+              }
               return null;
             },
           ),

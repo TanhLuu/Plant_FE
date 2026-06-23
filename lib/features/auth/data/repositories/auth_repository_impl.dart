@@ -70,15 +70,6 @@ class AuthRepositoryImpl implements AuthRepository {
 
       final response = await remoteDataSource.register(request);
 
-      if (response.accessToken != null && response.refreshToken != null) {
-        await localDataSource.saveTokens(
-          accessToken: response.accessToken!,
-          refreshToken: response.refreshToken!,
-        );
-        await localDataSource.saveUserRole(response.role);
-        await localDataSource.saveUserId(response.id);
-      }
-
       return Right(RegisterResult(
         id: response.id,
         email: response.email,
@@ -124,6 +115,50 @@ class AuthRepositoryImpl implements AuthRepository {
     } catch (e) {
       await localDataSource.clearAll();
       return const Right(null);
+    }
+  }
+
+  @override
+  Future<Either<Failure, User>> updateProfile({
+    required String fullName,
+    String? avatarUrl,
+  }) async {
+    try {
+      final user = await remoteDataSource.updateProfile(
+        fullName: fullName,
+        avatarUrl: avatarUrl,
+      );
+      return Right(user);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } on UnauthorizedException {
+      return const Left(AuthFailure('Session expired'));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, void>> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await remoteDataSource.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+      return const Right(null);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } on NetworkException catch (e) {
+      return Left(NetworkFailure(e.message));
+    } on UnauthorizedException {
+      return const Left(AuthFailure('Session expired'));
+    } catch (e) {
+      return Left(UnknownFailure(e.toString()));
     }
   }
 }

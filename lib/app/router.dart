@@ -8,6 +8,7 @@ import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/bloc/auth_state.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/register_page.dart';
+import '../features/auth/presentation/pages/profile_page.dart';
 import '../features/home/presentation/pages/user_home_page.dart';
 import '../features/home/presentation/pages/expert_home_page.dart';
 import '../features/home/presentation/pages/admin_home_page.dart';
@@ -17,6 +18,7 @@ import '../features/plants/presentation/pages/plant_list_page.dart';
 import '../features/plants/presentation/pages/plant_detail_page.dart';
 import '../features/plants/presentation/pages/add_edit_plant_page.dart';
 import '../features/ai_assistant/presentation/pages/ai_chat_page.dart';
+import '../features/consultation/presentation/pages/expert_selection_page.dart';
 
 class AppRouter {
   final AuthBloc authBloc;
@@ -86,6 +88,18 @@ class AppRouter {
             path: '/plants',
             pageBuilder: (context, state) => const NoTransitionPage(
               child: PlantListPage(),
+            ),
+          ),
+          GoRoute(
+            path: '/profile',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: ProfilePage(),
+            ),
+          ),
+          GoRoute(
+            path: '/consultations',
+            pageBuilder: (context, state) => const NoTransitionPage(
+              child: ExpertSelectionPage(),
             ),
           ),
         ],
@@ -174,6 +188,10 @@ class MainBottomNavBar extends StatelessWidget {
     int currentIndex = 0;
     if (location.startsWith('/plants')) {
       currentIndex = 1;
+    } else if (location.startsWith('/consultations')) {
+      currentIndex = 2;
+    } else if (location.startsWith('/profile')) {
+      currentIndex = 3;
     }
 
     return BottomNavigationBar(
@@ -190,9 +208,10 @@ class MainBottomNavBar extends StatelessWidget {
             context.go('/plants');
             break;
           case 2:
-            context.push('/ai-chat');
+            context.go('/consultations');
             break;
           case 3:
+            context.go('/profile');
             break;
         }
       },

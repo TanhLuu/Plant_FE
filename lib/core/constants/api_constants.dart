@@ -66,9 +66,21 @@ class ApiConstants {
   static const String dashboardAdmin = '/api/admin/stats';
 
   // ============ ADMIN ENDPOINTS ============
-  static const String adminStats = '/api/admin/stats';
-  static const String adminConsultations = '/api/admin/consultations';
-  static const String adminConsultationsPendingCount = '/api/admin/consultations/pending/count';
+  static String adminStats() => '/api/admin/stats';
+  static String adminConsultations() => '/api/admin/consultations';
+  static String adminConsultationsPendingCount() => '/api/admin/consultations/pending/count';
+  static String adminUsers() => '/api/admin/users';
+  static String adminUserById(int id) => '/api/admin/users/$id';
+  static String adminPromoteToExpert(int id) => '/api/admin/users/$id/promote';
+  static String adminExperts() => '/api/admin/experts';
+
+  // ============ EXPERT COMPATIBILITY ENDPOINTS ============
+  static String expertConsultationsPending() => '/api/expert/requests';
+  static String expertConsultations() => '/api/expert/requests';
+  static String expertConsultationById(int id) => '/api/consultations/$id';
+  static String expertAssignConsultation(int id) => '/api/expert/$id/accept';
+  static String expertRespondConsultation(int id) => '/api/expert/$id/complete';
+  static String expertConsultationsPendingCount() => '/api/expert/requests/pending/count';
 
   // ============ HEALTH CHECK ============
   static const String health = '/api/health';

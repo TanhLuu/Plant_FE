@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/role_constants.dart';
@@ -71,6 +72,27 @@ class _UserHomePageState extends State<UserHomePage> {
   }
 
   Widget _buildWelcomeCard(BuildContext context, AuthState authState) {
+    final user = authState.user;
+    final displayName = user?.fullName ?? 'Người dùng';
+    final avatarUrl = user?.avatarUrl;
+    final roleName = user?.role == UserRole.admin
+        ? 'Quản trị viên'
+        : (user?.role == UserRole.expert ? 'Chuyên gia' : 'Người dùng');
+
+    ImageProvider? getAvatarImage(String? url) {
+      if (url == null || url.trim().isEmpty) return null;
+      final trimmed = url.trim();
+      if (trimmed.startsWith('data:image/') && trimmed.contains(';base64,')) {
+        try {
+          final base64String = trimmed.split(';base64,').last;
+          return MemoryImage(base64Decode(base64String));
+        } catch (_) {
+          return null;
+        }
+      }
+      return NetworkImage(trimmed);
+    }
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -79,11 +101,14 @@ class _UserHomePageState extends State<UserHomePage> {
             CircleAvatar(
               radius: 30,
               backgroundColor: Colors.green.shade100,
-              child: Icon(
-                Icons.person,
-                size: 35,
-                color: Colors.green.shade700,
-              ),
+              backgroundImage: getAvatarImage(avatarUrl),
+              child: avatarUrl == null || avatarUrl.isEmpty
+                  ? Icon(
+                      Icons.person,
+                      size: 35,
+                      color: Colors.green.shade700,
+                    )
+                  : null,
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -91,11 +116,13 @@ class _UserHomePageState extends State<UserHomePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Xin chào!',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    'Xin chào, $displayName!',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
                   Text(
-                    'Vai trò: ${UserRole.user.name}',
+                    'Vai trò: $roleName',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.grey[600],
                         ),
@@ -133,7 +160,7 @@ class _UserHomePageState extends State<UserHomePage> {
               icon: Icons.chat,
               title: 'Tư vấn',
               color: Colors.orange,
-              onTap: () {},
+              onTap: () => context.go('/consultations'),
             ),
             _buildActionCard(
               context,

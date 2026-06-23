@@ -10,6 +10,8 @@ import 'features/auth/domain/usecases/login_usecase.dart';
 import 'features/auth/domain/usecases/register_usecase.dart';
 import 'features/auth/domain/usecases/logout_usecase.dart';
 import 'features/auth/domain/usecases/get_current_user_usecase.dart';
+import 'features/auth/domain/usecases/update_profile_usecase.dart';
+import 'features/auth/domain/usecases/change_password_usecase.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/plants/data/datasources/plant_remote_datasource.dart';
 import 'features/plants/data/repositories/plant_repository_impl.dart';
@@ -39,6 +41,15 @@ import 'features/ai_assistant/data/datasources/ai_assistant_remote_datasource.da
 import 'features/ai_assistant/data/repositories/ai_assistant_repository_impl.dart';
 import 'features/ai_assistant/domain/repositories/ai_assistant_repository.dart';
 import 'features/ai_assistant/presentation/bloc/ai_chat_bloc.dart';
+import 'features/consultation/data/datasources/consultation_remote_datasource.dart';
+import 'features/consultation/data/datasources/chat_remote_datasource.dart';
+import 'features/consultation/data/datasources/expert_profile_datasource.dart';
+import 'features/consultation/data/datasources/chat_signalr_service.dart';
+import 'features/consultation/data/repositories/consultation_repository_impl.dart';
+import 'features/consultation/domain/repositories/consultation_repository.dart';
+import 'features/consultation/presentation/bloc/consultation_bloc.dart';
+import 'features/consultation/presentation/bloc/chat_bloc.dart';
+import 'features/consultation/presentation/bloc/expert_profile_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -81,6 +92,8 @@ Future<void> initDependencies() async {
   getIt.registerLazySingleton(() => RegisterUseCase(getIt()));
   getIt.registerLazySingleton(() => LogoutUseCase(getIt()));
   getIt.registerLazySingleton(() => GetCurrentUserUseCase(getIt()));
+  getIt.registerLazySingleton(() => UpdateProfileUseCase(getIt()));
+  getIt.registerLazySingleton(() => ChangePasswordUseCase(getIt()));
 
   // Auth Feature - BLoC
   getIt.registerFactory<AuthBloc>(
@@ -89,6 +102,8 @@ Future<void> initDependencies() async {
       registerUseCase: getIt(),
       logoutUseCase: getIt(),
       getCurrentUserUseCase: getIt(),
+      updateProfileUseCase: getIt(),
+      changePasswordUseCase: getIt(),
       localDataSource: getIt(),
     ),
   );
@@ -221,5 +236,51 @@ Future<void> initDependencies() async {
   // AI Assistant Feature - BLoC (singleton để giữ chat history khi thoát)
   getIt.registerLazySingleton<AIChatBloc>(
     () => AIChatBloc(repository: getIt()),
+  );
+
+  // Consultation Feature - Data Source
+  getIt.registerLazySingleton<ConsultationRemoteDataSource>(
+    () => ConsultationRemoteDataSource(getIt()),
+  );
+
+  // Consultation Feature - Repository
+  getIt.registerLazySingleton<ConsultationRepository>(
+    () => ConsultationRepositoryImpl(getIt()),
+  );
+
+  // Consultation Feature - BLoC
+  getIt.registerFactory<ConsultationBloc>(
+    () => ConsultationBloc(getIt()),
+  );
+
+  // Chat Feature - Data Sources
+  getIt.registerLazySingleton<ChatRemoteDataSource>(
+    () => ChatRemoteDataSource(getIt()),
+  );
+
+  // Chat SignalR Service (singleton - giữ kết nối WS ổn định)
+  getIt.registerLazySingleton<ChatSignalRService>(
+    () => ChatSignalRService(
+      // Thay 'YOUR_GATEWAY_IP:PORT' bằng địa chỉ Gateway thực tế
+      'http://10.0.2.2:52020/hubs/chat',
+    ),
+  );
+
+  // Chat Feature - BLoC
+  getIt.registerFactory<ChatBloc>(
+    () => ChatBloc(
+      remoteDataSource: getIt(),
+      signalRService: getIt(),
+    ),
+  );
+
+  // Expert Profile Feature - Data Sources
+  getIt.registerLazySingleton<ExpertProfileRemoteDataSource>(
+    () => ExpertProfileRemoteDataSource(getIt()),
+  );
+
+  // Expert Profile Feature - BLoC
+  getIt.registerFactory<ExpertProfileBloc>(
+    () => ExpertProfileBloc(getIt()),
   );
 }
