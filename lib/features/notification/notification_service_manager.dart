@@ -1,6 +1,6 @@
-import '../data/datasources/notification_signalr_service.dart';
-import '../presentation/bloc/notification_bloc.dart';
-import '../presentation/bloc/notification_event.dart';
+import 'data/datasources/notification_signalr_service.dart';
+import 'presentation/bloc/notification_bloc.dart';
+import 'presentation/bloc/notification_event.dart';
 
 class NotificationServiceManager {
   final NotificationBloc _notificationBloc;

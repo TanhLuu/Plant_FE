@@ -45,8 +45,9 @@ class NotificationSignalRService {
     _hubConnection!.on('ReceiveNotification', (arguments) {
       if (arguments != null && arguments.isNotEmpty) {
         final raw = arguments[0];
-        if (raw is Map<String, dynamic>) {
-          onNotificationReceived?.call(raw);
+        if (raw is Map) {
+          final map = Map<String, dynamic>.from(raw);
+          onNotificationReceived?.call(map);
         }
       }
     });

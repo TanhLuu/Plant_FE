@@ -114,9 +114,10 @@ class _ExpertChatPageState extends State<ExpertChatPage> {
     if (text.isEmpty) return;
     _textController.clear();
     _chatBloc.add(SendChatMessage(
-          consultationId: widget.consultationId,
-          content: text,
-        ));
+      consultationId: widget.consultationId,
+      content: text,
+      senderUserId: _currentUserId,
+    ));
     _scrollToBottom();
   }
 

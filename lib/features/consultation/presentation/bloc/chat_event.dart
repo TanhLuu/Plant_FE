@@ -25,13 +25,15 @@ class SendChatMessage extends ChatEvent {
   final int consultationId;
   final String content;
   final String? attachmentUrl;
+  final int senderUserId;
   SendChatMessage({
     required this.consultationId,
     required this.content,
     this.attachmentUrl,
+    required this.senderUserId,
   });
   @override
-  List<Object?> get props => [consultationId, content, attachmentUrl];
+  List<Object?> get props => [consultationId, content, attachmentUrl, senderUserId];
 }
 
 class MarkChatAsRead extends ChatEvent {
@@ -66,4 +68,11 @@ class RateExpert extends ChatEvent {
   });
   @override
   List<Object?> get props => [consultationId, ratingScore, comment];
+}
+
+class ChatConnectionStateChanged extends ChatEvent {
+  final bool isConnected;
+  ChatConnectionStateChanged({required this.isConnected});
+  @override
+  List<Object?> get props => [isConnected];
 }

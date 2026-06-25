@@ -23,17 +23,17 @@ class ChatMessageModel {
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
     return ChatMessageModel(
-      id: json['id'] ?? 0,
-      consultationRequestId: json['consultationRequestId'] ?? 0,
-      senderId: json['senderId'] ?? 0,
-      senderName: json['senderName'] ?? 'Unknown',
-      senderAvatarUrl: json['senderAvatarUrl'],
-      content: json['content'],
-      attachmentUrl: json['attachmentUrl'],
-      createdAt: json['createdAt'] != null
-          ? DateTime.parse(json['createdAt'])
+      id: json['id'] ?? json['Id'] ?? 0,
+      consultationRequestId: json['consultationRequestId'] ?? json['ConsultationRequestId'] ?? 0,
+      senderId: json['senderId'] ?? json['SenderId'] ?? 0,
+      senderName: json['senderName'] ?? json['SenderName'] ?? 'Unknown',
+      senderAvatarUrl: json['senderAvatarUrl'] ?? json['SenderAvatarUrl'],
+      content: json['content'] ?? json['Content'],
+      attachmentUrl: json['attachmentUrl'] ?? json['AttachmentUrl'],
+      createdAt: (json['createdAt'] ?? json['CreatedAt']) != null
+          ? DateTime.parse(json['createdAt'] ?? json['CreatedAt'])
           : DateTime.now(),
-      isRead: json['isRead'] ?? false,
+      isRead: json['isRead'] ?? json['IsRead'] ?? false,
     );
   }
 }
