@@ -14,6 +14,8 @@ class ConsultationModel {
   final String severity;
   final DateTime? resolvedAt;
   final DateTime createdAt;
+  final int? ratingScore;
+  final String? ratingComment;
 
   ConsultationModel({
     required this.id,
@@ -31,6 +33,8 @@ class ConsultationModel {
     required this.severity,
     this.resolvedAt,
     required this.createdAt,
+    this.ratingScore,
+    this.ratingComment,
   });
 
   factory ConsultationModel.fromJson(Map<String, dynamic> json) {
@@ -54,6 +58,8 @@ class ConsultationModel {
       createdAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt'])
           : DateTime.now(),
+      ratingScore: json['ratingScore'],
+      ratingComment: json['ratingComment'],
     );
   }
 
@@ -74,6 +80,8 @@ class ConsultationModel {
       'severity': severity,
       'resolvedAt': resolvedAt?.toIso8601String(),
       'createdAt': createdAt.toIso8601String(),
+      'ratingScore': ratingScore,
+      'ratingComment': ratingComment,
     };
   }
 }
@@ -83,12 +91,14 @@ class CreateConsultationModel {
   final String subject;
   final String description;
   final String severity;
+  final int? expertId;
 
   CreateConsultationModel({
     required this.plantId,
     required this.subject,
     required this.description,
     this.severity = 'Mild',
+    this.expertId,
   });
 
   Map<String, dynamic> toJson() {
@@ -97,6 +107,7 @@ class CreateConsultationModel {
       'subject': subject,
       'description': description,
       'severity': severity,
+      'expertId': expertId,
     };
   }
 }

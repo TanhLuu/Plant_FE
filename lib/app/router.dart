@@ -13,12 +13,13 @@ import '../features/home/presentation/pages/user_home_page.dart';
 import '../features/home/presentation/pages/expert_home_page.dart';
 import '../features/home/presentation/pages/admin_home_page.dart';
 import '../features/plants/presentation/bloc/plant_bloc.dart';
-import '../features/plants/presentation/bloc/plant_event.dart';
 import '../features/plants/presentation/pages/plant_list_page.dart';
 import '../features/plants/presentation/pages/plant_detail_page.dart';
 import '../features/plants/presentation/pages/add_edit_plant_page.dart';
 import '../features/ai_assistant/presentation/pages/ai_chat_page.dart';
-import '../features/consultation/presentation/pages/expert_selection_page.dart';
+import '../features/consultation/presentation/pages/consultation_pages.dart';
+import '../features/consultation/presentation/bloc/consultation_bloc.dart';
+import '../features/consultation/presentation/bloc/consultation_event.dart';
 import '../features/notification/presentation/pages/notification_list_page.dart';
 import '../features/notification/presentation/pages/notification_bell_widget.dart';
 import '../features/notification/presentation/bloc/notification_bloc.dart';
@@ -101,8 +102,11 @@ class AppRouter {
           ),
           GoRoute(
             path: '/consultations',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: ExpertSelectionPage(),
+            pageBuilder: (context, state) => NoTransitionPage(
+              child: BlocProvider<ConsultationBloc>(
+                create: (_) => GetIt.I<ConsultationBloc>()..add(LoadMyConsultations()),
+                child: const ConsultationListPage(),
+              ),
             ),
           ),
         ],

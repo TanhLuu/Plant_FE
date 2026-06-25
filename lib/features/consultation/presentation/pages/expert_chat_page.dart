@@ -20,6 +20,7 @@ class ExpertChatPage extends StatefulWidget {
   final String expertName;
   final String expertSpecialty;
   final String? expertAvatarUrl;
+  final bool readOnly;
 
   const ExpertChatPage({
     super.key,
@@ -28,6 +29,7 @@ class ExpertChatPage extends StatefulWidget {
     required this.expertName,
     required this.expertSpecialty,
     this.expertAvatarUrl,
+    this.readOnly = false,
   });
 
   @override
@@ -341,8 +343,25 @@ class _ExpertChatPageState extends State<ExpertChatPage> {
                         ),
                 ),
 
-                // Thanh nhập liệu
-                _buildInputBar(isSending),
+                // Thanh nhập liệu hoặc banner thông báo readOnly
+                widget.readOnly
+                    ? Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          border: Border(top: BorderSide(color: Colors.grey.shade200)),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'Phiên tư vấn đã đóng. Bạn chỉ có thể xem lịch sử chat.',
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontStyle: FontStyle.italic,
+                            fontSize: 13,
+                          ),
+                        ),
+                      )
+                    : _buildInputBar(isSending),
               ],
             );
           },
@@ -391,8 +410,8 @@ class _ExpertChatPageState extends State<ExpertChatPage> {
       actions: [
         BlocBuilder<ChatBloc, ChatState>(
           builder: (context, state) {
-            // Hiển thị nút rating khi có consultationId hợp lệ
-            if (widget.consultationId > 0) {
+            // Hiển thị nút rating khi có consultationId hợp lệ và không ở chế độ readOnly
+            if (widget.consultationId > 0 && !widget.readOnly) {
               return IconButton(
                 icon: const Icon(Icons.star_border),
                 tooltip: 'Đánh giá chuyên gia',
