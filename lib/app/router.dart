@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,6 +20,9 @@ import '../features/plants/presentation/pages/plant_detail_page.dart';
 import '../features/plants/presentation/pages/add_edit_plant_page.dart';
 import '../features/ai_assistant/presentation/pages/ai_chat_page.dart';
 import '../features/consultation/presentation/pages/expert_selection_page.dart';
+import '../features/notification/presentation/pages/notification_list_page.dart';
+import '../features/notification/presentation/pages/notification_bell_widget.dart';
+import '../features/notification/presentation/bloc/notification_bloc.dart';
 
 class AppRouter {
   final AuthBloc authBloc;
@@ -139,8 +143,16 @@ class AppRouter {
         path: '/ai-chat',
         builder: (context, state) => const AIChatPage(),
       ),
+
+      // Notification route
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => BlocProvider.value(
+          value: GetIt.I<NotificationBloc>(),
+          child: const NotificationListPage(),
+        ),
+      ),
     ],
-  );
 
   String _getHomeRoute(UserRole? role) {
     switch (role) {
@@ -173,13 +185,17 @@ class MainScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: child,
-      bottomNavigationBar: const MainBottomNavBar(),
+      bottomNavigationBar: MainBottomNavBar(
+        notificationBloc: GetIt.I<NotificationBloc>(),
+      ),
     );
   }
 }
 
 class MainBottomNavBar extends StatelessWidget {
-  const MainBottomNavBar({super.key});
+  final NotificationBloc notificationBloc;
+
+  const MainBottomNavBar({super.key, required this.notificationBloc});
 
   @override
   Widget build(BuildContext context) {
@@ -215,21 +231,24 @@ class MainBottomNavBar extends StatelessWidget {
             break;
         }
       },
-      items: const [
-        BottomNavigationBarItem(
+      items: [
+        const BottomNavigationBarItem(
           icon: Icon(Icons.home),
           label: 'Trang chủ',
         ),
-        BottomNavigationBarItem(
+        const BottomNavigationBarItem(
           icon: Icon(Icons.grass),
           label: 'Cây',
         ),
-        BottomNavigationBarItem(
+        const BottomNavigationBarItem(
           icon: Icon(Icons.chat),
           label: 'Tư vấn',
         ),
         BottomNavigationBarItem(
-          icon: Icon(Icons.person),
+          icon: BlocProvider.value(
+            value: notificationBloc,
+            child: const NotificationBellWidget(),
+          ),
           label: 'Tài khoản',
         ),
       ],

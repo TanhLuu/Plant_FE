@@ -50,6 +50,10 @@ import 'features/consultation/domain/repositories/consultation_repository.dart';
 import 'features/consultation/presentation/bloc/consultation_bloc.dart';
 import 'features/consultation/presentation/bloc/chat_bloc.dart';
 import 'features/consultation/presentation/bloc/expert_profile_bloc.dart';
+import 'features/notification/data/datasources/notification_remote_datasource.dart';
+import 'features/notification/data/datasources/notification_signalr_service.dart';
+import 'features/notification/domain/repositories/notification_repository.dart';
+import 'features/notification/presentation/bloc/notification_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -282,5 +286,25 @@ Future<void> initDependencies() async {
   // Expert Profile Feature - BLoC
   getIt.registerFactory<ExpertProfileBloc>(
     () => ExpertProfileBloc(getIt()),
+  );
+
+  // Notification Feature - Data Sources
+  getIt.registerLazySingleton<NotificationRemoteDataSource>(
+    () => NotificationRemoteDataSource(getIt()),
+  );
+
+  // Notification SignalR Service
+  getIt.registerLazySingleton<NotificationSignalRService>(
+    () => NotificationSignalRService('http://10.0.2.2:52020/hubs/notification'),
+  );
+
+  // Notification Feature - Repository
+  getIt.registerLazySingleton<NotificationRepository>(
+    () => NotificationRepository(getIt()),
+  );
+
+  // Notification Feature - BLoC (singleton để giữ state khi navigate)
+  getIt.registerLazySingleton<NotificationBloc>(
+    () => NotificationBloc(getIt(), getIt()),
   );
 }
