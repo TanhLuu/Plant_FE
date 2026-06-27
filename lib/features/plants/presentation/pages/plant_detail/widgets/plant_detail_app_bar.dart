@@ -21,44 +21,88 @@ class PlantDetailAppBar extends StatelessWidget {
     return SliverAppBar(
       expandedHeight: 250,
       pinned: true,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back),
-        onPressed: () {
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/plants');
-          }
-        },
-      ),
+      automaticallyImplyLeading: false,
       flexibleSpace: FlexibleSpaceBar(
-        title: Text(
-          plant.plantName,
-          style: const TextStyle(
-            shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
-          ),
+        background: Stack(
+          fit: StackFit.expand,
+          children: [
+            plant.imageUrl != null
+                ? Image.network(
+                    plant.imageUrl!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => _HeaderPlaceholder(plant: plant),
+                  )
+                : _HeaderPlaceholder(plant: plant),
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.5),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 8,
+              left: 8,
+              child: IconButton(
+                icon: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.3),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back, color: Colors.white),
+                ),
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/plants');
+                  }
+                },
+              ),
+            ),
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 48,
+              left: 20,
+              right: 20,
+              child: Text(
+                plant.plantName,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
+                ),
+              ),
+            ),
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 12,
+              right: 12,
+              child: Row(
+                children: [
+                  _ActionButton(
+                    icon: Icons.edit,
+                    tooltip: 'Sửa cây',
+                    onPressed: () => _navigateToEdit(context),
+                  ),
+                  const SizedBox(width: 4),
+                  _ActionButton(
+                    icon: Icons.delete,
+                    tooltip: 'Xóa cây',
+                    color: Colors.red.shade300,
+                    onPressed: () => _showDeleteDialog(context),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        background: plant.imageUrl != null
-            ? Image.network(
-                plant.imageUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _HeaderPlaceholder(plant: plant),
-              )
-            : _HeaderPlaceholder(plant: plant),
       ),
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.edit),
-          tooltip: 'Sửa cây',
-          onPressed: () => _navigateToEdit(context),
-        ),
-        IconButton(
-          icon: const Icon(Icons.delete),
-          tooltip: 'Xóa cây',
-          color: Colors.red,
-          onPressed: () => _showDeleteDialog(context),
-        ),
-      ],
     );
   }
 
@@ -124,6 +168,36 @@ class _HeaderPlaceholder extends StatelessWidget {
           color: Colors.white.withValues(alpha: 0.5),
         ),
       ),
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final Color? color;
+  final VoidCallback onPressed;
+
+  const _ActionButton({
+    required this.icon,
+    required this.tooltip,
+    this.color,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      icon: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.3),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: color ?? Colors.white, size: 20),
+      ),
+      tooltip: tooltip,
+      onPressed: onPressed,
     );
   }
 }
