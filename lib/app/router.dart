@@ -3,15 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
-import '../core/constants/role_constants.dart';
 import '../features/auth/presentation/bloc/auth_bloc.dart';
 import '../features/auth/presentation/bloc/auth_state.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/register_page.dart';
 import '../features/auth/presentation/pages/profile_page.dart';
 import '../features/home/presentation/pages/user_home_page.dart';
-import '../features/home/presentation/pages/expert_home_page.dart';
-import '../features/home/presentation/pages/admin_home_page.dart';
 import '../features/plants/presentation/bloc/plant_bloc.dart';
 import '../features/plants/presentation/pages/plant_list_page.dart';
 import '../features/plants/presentation/pages/plant_detail_page.dart';
@@ -21,8 +18,8 @@ import '../features/consultation/presentation/pages/consultation_pages.dart';
 import '../features/consultation/presentation/bloc/consultation_bloc.dart';
 import '../features/consultation/presentation/bloc/consultation_event.dart';
 import '../features/notification/presentation/pages/notification_list_page.dart';
-import '../features/notification/presentation/pages/notification_bell_widget.dart';
 import '../features/notification/presentation/bloc/notification_bloc.dart';
+import '../features/notification/presentation/bloc/notification_state.dart';
 
 class AppRouter {
   final AuthBloc authBloc;
@@ -42,7 +39,7 @@ class AppRouter {
       }
 
       if (isAuthenticated && (isLoggingIn || isRegistering)) {
-        return _getHomeRoute(authState.userRole);
+        return _homeRoute;
       }
 
       return null;
@@ -67,23 +64,14 @@ class AppRouter {
           );
         },
         routes: [
-          // Home routes
+          // Home route (mobile app chỉ dành cho role User)
           GoRoute(
             path: '/user/home',
             pageBuilder: (context, state) => NoTransitionPage(
-              child: const UserHomePage(),
-            ),
-          ),
-          GoRoute(
-            path: '/expert/home',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: ExpertHomePage(),
-            ),
-          ),
-          GoRoute(
-            path: '/admin/home',
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: AdminHomePage(),
+              child: BlocProvider.value(
+                value: GetIt.I<NotificationBloc>(),
+                child: const UserHomePage(),
+              ),
             ),
           ),
 
@@ -158,17 +146,7 @@ class AppRouter {
     ],
   );
 
-  String _getHomeRoute(UserRole? role) {
-    switch (role) {
-      case UserRole.admin:
-        return '/admin/home';
-      case UserRole.expert:
-        return '/expert/home';
-      case UserRole.user:
-      default:
-        return '/user/home';
-    }
-  }
+  static const String _homeRoute = '/user/home';
 }
 
 class GoRouterRefreshStream extends ChangeNotifier {
@@ -251,11 +229,57 @@ class MainBottomNavBar extends StatelessWidget {
         BottomNavigationBarItem(
           icon: BlocProvider.value(
             value: notificationBloc,
-            child: const NotificationBellWidget(),
+            child: const _AccountTabIcon(),
           ),
           label: 'Tài khoản',
         ),
       ],
+    );
+  }
+}
+
+class _AccountTabIcon extends StatelessWidget {
+  const _AccountTabIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<NotificationBloc, NotificationState>(
+      builder: (context, state) {
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const Icon(Icons.person),
+            if (state.status == NotificationStatus.loaded &&
+                state.unreadCount > 0)
+              Positioned(
+                right: -4,
+                top: -4,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 16,
+                    minHeight: 16,
+                  ),
+                  child: Text(
+                    state.unreadCount > 99
+                        ? '99+'
+                        : state.unreadCount.toString(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
