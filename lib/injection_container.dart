@@ -12,6 +12,9 @@ import 'features/auth/domain/usecases/logout_usecase.dart';
 import 'features/auth/domain/usecases/get_current_user_usecase.dart';
 import 'features/auth/domain/usecases/update_profile_usecase.dart';
 import 'features/auth/domain/usecases/change_password_usecase.dart';
+import 'features/auth/domain/usecases/resend_verification_usecase.dart';
+import 'features/auth/domain/usecases/forgot_password_usecase.dart';
+import 'features/auth/domain/usecases/reset_password_usecase.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/plants/data/datasources/plant_remote_datasource.dart';
 import 'features/plants/data/repositories/plant_repository_impl.dart';
@@ -98,6 +101,9 @@ Future<void> initDependencies() async {
   getIt.registerLazySingleton(() => GetCurrentUserUseCase(getIt()));
   getIt.registerLazySingleton(() => UpdateProfileUseCase(getIt()));
   getIt.registerLazySingleton(() => ChangePasswordUseCase(getIt()));
+  getIt.registerLazySingleton(() => ResendVerificationUseCase(getIt()));
+  getIt.registerLazySingleton(() => ForgotPasswordUseCase(getIt()));
+  getIt.registerLazySingleton(() => ResetPasswordUseCase(getIt()));
 
   // Auth Feature - BLoC
   getIt.registerFactory<AuthBloc>(
@@ -108,6 +114,9 @@ Future<void> initDependencies() async {
       getCurrentUserUseCase: getIt(),
       updateProfileUseCase: getIt(),
       changePasswordUseCase: getIt(),
+      resendVerificationUseCase: getIt(),
+      forgotPasswordUseCase: getIt(),
+      resetPasswordUseCase: getIt(),
       localDataSource: getIt(),
     ),
   );

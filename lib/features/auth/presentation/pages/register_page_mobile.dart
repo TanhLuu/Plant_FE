@@ -100,24 +100,8 @@ class _RegisterPageMobileState extends State<RegisterPageMobile>
               ),
             );
           } else if (state.status == AuthStatus.unauthenticated) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Row(
-                  children: [
-                    const Icon(Icons.check_circle_outline,
-                        color: Colors.white, size: 20),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                        child: Text('Đăng ký thành công! Vui lòng đăng nhập.')),
-                  ],
-                ),
-                backgroundColor: const Color(0xFF43A047),
-                behavior: SnackBarBehavior.floating,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
-            );
-            context.pop();
+            // Navigate to login page after successful registration
+            context.pushReplacement('/login');
           }
         },
         child: SafeArea(

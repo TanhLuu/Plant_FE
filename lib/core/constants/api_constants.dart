@@ -9,6 +9,12 @@ class ApiConstants {
   static const String authRefresh = '/api/auth/refresh';
   static const String authLogout = '/api/auth/logout';
 
+  // ============ IAM ENDPOINTS ============
+  // Note: These endpoints are routed through /api/auth in IAM service
+  static const String iamResendVerification = '/api/auth/resend-verification-code';
+  static const String iamForgotPassword = '/api/auth/forgot-password';
+  static const String iamResetPassword = '/api/auth/reset-password';
+
   // ============ USER ENDPOINTS ============
   static const String userMe = '/api/users/me';
   static const String userProfile = '/api/users/profile';

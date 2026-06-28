@@ -8,6 +8,9 @@ import '../features/auth/presentation/bloc/auth_state.dart';
 import '../features/auth/presentation/pages/login_page.dart';
 import '../features/auth/presentation/pages/register_page.dart';
 import '../features/auth/presentation/pages/profile_page.dart';
+import '../features/auth/presentation/pages/verify_otp_page.dart';
+import '../features/auth/presentation/pages/forgot_password_page.dart';
+import '../features/auth/presentation/pages/reset_password_page.dart';
 import '../features/home/presentation/pages/user_home_page.dart';
 import '../features/plants/presentation/bloc/plant_bloc.dart';
 import '../features/plants/presentation/pages/plant_list_page.dart';
@@ -33,8 +36,12 @@ class AppRouter {
       final isAuthenticated = authState.status == AuthStatus.authenticated;
       final isLoggingIn = state.matchedLocation == '/login';
       final isRegistering = state.matchedLocation == '/register';
+      final isVerifyOtp = state.matchedLocation == '/verify-otp';
+      final isForgotPassword = state.matchedLocation == '/forgot-password';
+      final isResetPassword = state.matchedLocation == '/reset-password';
+      final isIamRoute = isVerifyOtp || isForgotPassword || isResetPassword;
 
-      if (!isAuthenticated && !isLoggingIn && !isRegistering) {
+      if (!isAuthenticated && !isLoggingIn && !isRegistering && !isIamRoute) {
         return '/login';
       }
 
@@ -53,6 +60,31 @@ class AppRouter {
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterPageMobile(),
+      ),
+      GoRoute(
+        path: '/verify-otp',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final email = extra?['email'] as String? ?? '';
+          final isPasswordReset = extra?['isPasswordReset'] as bool? ?? false;
+          return VerifyOtpPage(
+            email: email,
+            isPasswordReset: isPasswordReset,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (context, state) => const ForgotPasswordPage(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final email = extra?['email'] as String? ?? '';
+          final code = extra?['code'] as String? ?? '';
+          return ResetPasswordPage(email: email, code: code);
+        },
       ),
 
       // Main app with shared PlantBloc

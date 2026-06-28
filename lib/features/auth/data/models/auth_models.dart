@@ -128,3 +128,39 @@ class RegisterResponseModel extends RegisterResult {
     );
   }
 }
+
+// ============ IAM Models ============
+
+class ResendVerificationRequestModel {
+  final String email;
+
+  const ResendVerificationRequestModel({required this.email});
+
+  Map<String, dynamic> toJson() => {'email': email};
+}
+
+class ForgotPasswordRequestModel {
+  final String email;
+
+  const ForgotPasswordRequestModel({required this.email});
+
+  Map<String, dynamic> toJson() => {'email': email};
+}
+
+class ResetPasswordRequestModel {
+  final String email;
+  final String code;
+  final String newPassword;
+
+  const ResetPasswordRequestModel({
+    required this.email,
+    required this.code,
+    required this.newPassword,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'email': email,
+        'code': code,
+        'newPassword': newPassword,
+      };
+}

@@ -5,6 +5,9 @@ import '../../domain/usecases/logout_usecase.dart';
 import '../../domain/usecases/get_current_user_usecase.dart';
 import '../../domain/usecases/update_profile_usecase.dart';
 import '../../domain/usecases/change_password_usecase.dart';
+import '../../domain/usecases/resend_verification_usecase.dart';
+import '../../domain/usecases/forgot_password_usecase.dart';
+import '../../domain/usecases/reset_password_usecase.dart';
 import '../../data/datasources/auth_local_datasource.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -16,6 +19,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final GetCurrentUserUseCase getCurrentUserUseCase;
   final UpdateProfileUseCase updateProfileUseCase;
   final ChangePasswordUseCase changePasswordUseCase;
+  final ResendVerificationUseCase resendVerificationUseCase;
+  final ForgotPasswordUseCase forgotPasswordUseCase;
+  final ResetPasswordUseCase resetPasswordUseCase;
   final AuthLocalDataSource localDataSource;
 
   AuthBloc({
@@ -25,6 +31,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.getCurrentUserUseCase,
     required this.updateProfileUseCase,
     required this.changePasswordUseCase,
+    required this.resendVerificationUseCase,
+    required this.forgotPasswordUseCase,
+    required this.resetPasswordUseCase,
     required this.localDataSource,
   }) : super(const AuthState()) {
     on<LoginEvent>(_onLogin);
@@ -36,6 +45,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ResetProfileStatusEvent>(_onResetProfileStatus);
     on<ChangePasswordEvent>(_onChangePassword);
     on<ResetPasswordStatusEvent>(_onResetPasswordStatus);
+    on<ResendVerificationEvent>(_onResendVerification);
+    on<ForgotPasswordEvent>(_onForgotPassword);
+    on<ResetPasswordEvent>(_onResetPassword);
+    on<ResetIamStatusEvent>(_onResetIamStatus);
   }
 
   Future<void> _onLogin(
@@ -238,5 +251,88 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit,
   ) {
     emit(state.copyWith(passwordStatus: PasswordStatus.initial));
+  }
+
+  Future<void> _onResendVerification(
+    ResendVerificationEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(iamStatus: IamStatus.loading));
+
+    final result = await resendVerificationUseCase(event.email);
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          iamStatus: IamStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (_) => emit(
+        state.copyWith(
+          iamStatus: IamStatus.success,
+          pendingEmail: event.email,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onForgotPassword(
+    ForgotPasswordEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(iamStatus: IamStatus.loading));
+
+    final result = await forgotPasswordUseCase(event.email);
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          iamStatus: IamStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (_) => emit(
+        state.copyWith(
+          iamStatus: IamStatus.success,
+          pendingEmail: event.email,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onResetPassword(
+    ResetPasswordEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(state.copyWith(iamStatus: IamStatus.loading));
+
+    final result = await resetPasswordUseCase(
+      email: event.email,
+      code: event.code,
+      newPassword: event.newPassword,
+    );
+
+    result.fold(
+      (failure) => emit(
+        state.copyWith(
+          iamStatus: IamStatus.error,
+          errorMessage: failure.message,
+        ),
+      ),
+      (_) => emit(
+        state.copyWith(
+          iamStatus: IamStatus.success,
+          pendingEmail: event.email,
+        ),
+      ),
+    );
+  }
+
+  void _onResetIamStatus(
+    ResetIamStatusEvent event,
+    Emitter<AuthState> emit,
+  ) {
+    emit(state.copyWith(iamStatus: IamStatus.initial, pendingEmail: null));
   }
 }

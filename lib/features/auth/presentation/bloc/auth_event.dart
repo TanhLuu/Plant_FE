@@ -80,3 +80,42 @@ class ChangePasswordEvent extends AuthEvent {
 class ResetPasswordStatusEvent extends AuthEvent {
   const ResetPasswordStatusEvent();
 }
+
+// ============ IAM Events ============
+
+class ResendVerificationEvent extends AuthEvent {
+  final String email;
+
+  const ResendVerificationEvent({required this.email});
+
+  @override
+  List<Object?> get props => [email];
+}
+
+class ForgotPasswordEvent extends AuthEvent {
+  final String email;
+
+  const ForgotPasswordEvent({required this.email});
+
+  @override
+  List<Object?> get props => [email];
+}
+
+class ResetPasswordEvent extends AuthEvent {
+  final String email;
+  final String code;
+  final String newPassword;
+
+  const ResetPasswordEvent({
+    required this.email,
+    required this.code,
+    required this.newPassword,
+  });
+
+  @override
+  List<Object?> get props => [email, code, newPassword];
+}
+
+class ResetIamStatusEvent extends AuthEvent {
+  const ResetIamStatusEvent();
+}

@@ -17,6 +17,13 @@ abstract class AuthRemoteDataSource {
     required String currentPassword,
     required String newPassword,
   });
+  Future<void> resendVerificationCode(String email);
+  Future<void> forgotPassword(String email);
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  });
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -159,6 +166,77 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw ServerException(
         message: data['message'] ?? 'Failed to change password',
       );
+    } on ServerException {
+      rethrow;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> resendVerificationCode(String email) async {
+    try {
+      final response = await apiClient.post(
+        ApiConstants.iamResendVerification,
+        data: {'email': email},
+      );
+
+      final data = response.data as Map<String, dynamic>;
+      if (data['success'] != true) {
+        throw ServerException(
+          message: data['message'] ?? 'Failed to resend verification code',
+        );
+      }
+    } on ServerException {
+      rethrow;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> forgotPassword(String email) async {
+    try {
+      final response = await apiClient.post(
+        ApiConstants.iamForgotPassword,
+        data: {'email': email},
+      );
+
+      final data = response.data as Map<String, dynamic>;
+      if (data['success'] != true) {
+        throw ServerException(
+          message: data['message'] ?? 'Failed to send reset password email',
+        );
+      }
+    } on ServerException {
+      rethrow;
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      final response = await apiClient.post(
+        ApiConstants.iamResetPassword,
+        data: {
+          'email': email,
+          'code': code,
+          'newPassword': newPassword,
+        },
+      );
+
+      final data = response.data as Map<String, dynamic>;
+      if (data['success'] != true) {
+        throw ServerException(
+          message: data['message'] ?? 'Failed to reset password',
+        );
+      }
     } on ServerException {
       rethrow;
     } catch (e) {

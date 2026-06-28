@@ -24,6 +24,13 @@ enum PasswordStatus {
   failure,
 }
 
+enum IamStatus {
+  initial,
+  loading,
+  success,
+  error,
+}
+
 class AuthState extends Equatable {
   final AuthStatus status;
   final UserRole? userRole;
@@ -31,6 +38,8 @@ class AuthState extends Equatable {
   final User? user;
   final ProfileStatus profileStatus;
   final PasswordStatus passwordStatus;
+  final IamStatus iamStatus;
+  final String? pendingEmail;
   final String? errorMessage;
 
   const AuthState({
@@ -40,6 +49,8 @@ class AuthState extends Equatable {
     this.user,
     this.profileStatus = ProfileStatus.initial,
     this.passwordStatus = PasswordStatus.initial,
+    this.iamStatus = IamStatus.initial,
+    this.pendingEmail,
     this.errorMessage,
   });
 
@@ -50,6 +61,8 @@ class AuthState extends Equatable {
     User? user,
     ProfileStatus? profileStatus,
     PasswordStatus? passwordStatus,
+    IamStatus? iamStatus,
+    String? pendingEmail,
     String? errorMessage,
   }) {
     return AuthState(
@@ -59,6 +72,8 @@ class AuthState extends Equatable {
       user: user ?? this.user,
       profileStatus: profileStatus ?? this.profileStatus,
       passwordStatus: passwordStatus ?? this.passwordStatus,
+      iamStatus: iamStatus ?? this.iamStatus,
+      pendingEmail: pendingEmail ?? this.pendingEmail,
       errorMessage: errorMessage,
     );
   }
@@ -71,6 +86,8 @@ class AuthState extends Equatable {
         user,
         profileStatus,
         passwordStatus,
+        iamStatus,
+        pendingEmail,
         errorMessage,
       ];
 }
