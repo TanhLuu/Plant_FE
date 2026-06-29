@@ -9,18 +9,6 @@ String formatDateTime(DateTime date) {
   return '${date.day}/${date.month}/${date.year} ${date.hour}:${date.minute.toString().padLeft(2, '0')}';
 }
 
-Color getHealthColor(int health) {
-  if (health >= 80) return Colors.green;
-  if (health >= 50) return Colors.orange;
-  return Colors.red;
-}
-
-String getHealthDescription(int health) {
-  if (health >= 80) return 'Cây khỏe mạnh';
-  if (health >= 50) return 'Cây cần được chú ý';
-  return 'Cây cần chăm sóc khẩn cấp';
-}
-
 Color getSeverityColor(SeverityLevel? level) {
   switch (level) {
     case SeverityLevel.severe:

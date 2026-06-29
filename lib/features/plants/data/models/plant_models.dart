@@ -9,7 +9,6 @@ class PlantModel extends Plant {
     required super.plantName,
     super.location,
     super.acquiredDate,
-    super.currentHealthScore,
     super.lastWateredAt,
     super.lastFertilizedAt,
     super.nextWateringAt,
@@ -30,7 +29,6 @@ class PlantModel extends Plant {
       acquiredDate: json['acquiredDate'] != null
           ? DateTime.parse(json['acquiredDate'] as String)
           : null,
-      currentHealthScore: json['currentHealthScore'] as int?,
       lastWateredAt: json['lastWateredAt'] != null
           ? DateTime.parse(json['lastWateredAt'] as String)
           : null,
@@ -58,7 +56,6 @@ class PlantModel extends Plant {
       'plantName': plantName,
       'location': location,
       'acquiredDate': acquiredDate?.toIso8601String(),
-      'currentHealthScore': currentHealthScore,
       'lastWateredAt': lastWateredAt?.toIso8601String(),
       'lastFertilizedAt': lastFertilizedAt?.toIso8601String(),
       'nextWateringAt': nextWateringAt?.toIso8601String(),
@@ -122,7 +119,7 @@ class UpdatePlantRequestModel {
       if (speciesId != null) 'speciesId': speciesId,
       if (location != null) 'location': location,
       if (acquiredDate != null) 'acquiredDate': acquiredDate!.toIso8601String(),
-      if (imageUrl != null) 'imageUrl': imageUrl,
+      'imageUrl': imageUrl,
       if (notes != null) 'notes': notes,
     };
   }

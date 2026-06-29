@@ -5,6 +5,7 @@ import 'package:plant_care_flutter/features/plants/domain/entities/plant_entity.
 import 'package:plant_care_flutter/features/plants/presentation/bloc/plant_bloc.dart';
 import 'package:plant_care_flutter/features/plants/presentation/bloc/plant_event.dart';
 import 'package:plant_care_flutter/features/plants/presentation/pages/add_edit_plant_page.dart';
+import 'package:plant_care_flutter/features/plants/presentation/utils/plant_image_utils.dart';
 
 class PlantDetailAppBar extends StatelessWidget {
   final Plant plant;
@@ -26,13 +27,11 @@ class PlantDetailAppBar extends StatelessWidget {
         background: Stack(
           fit: StackFit.expand,
           children: [
-            plant.imageUrl != null
-                ? Image.network(
-                    plant.imageUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _HeaderPlaceholder(plant: plant),
-                  )
-                : _HeaderPlaceholder(plant: plant),
+            PlantSafeImage(
+              url: plant.imageUrl,
+              fit: BoxFit.cover,
+              fallback: _HeaderPlaceholder(plant: plant),
+            ),
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

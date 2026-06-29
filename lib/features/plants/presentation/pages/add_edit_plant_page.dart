@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../domain/entities/plant_entity.dart';
 import '../../../species/domain/entities/species_entity.dart';
 import '../../../species/presentation/bloc/species_bloc.dart';
@@ -34,7 +37,123 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
   late TextEditingController _notesController;
   DateTime? _acquiredDate;
   Species? _selectedSpecies;
+  bool _formSynced = false;
   bool get _isEditing => widget.plant != null || widget.plantId != null;
+
+  ImageProvider? _getImageProvider(String? url) {
+    if (url == null || url.trim().isEmpty) return null;
+    final trimmed = url.trim();
+    if (trimmed.startsWith('data:image/') && trimmed.contains(';base64,')) {
+      try {
+        final base64String = trimmed.split(';base64,').last;
+        return MemoryImage(base64Decode(base64String));
+      } catch (_) {
+        return null;
+      }
+    }
+    return NetworkImage(trimmed);
+  }
+
+  Future<void> _pickImage() async {
+    final ImagePicker picker = ImagePicker();
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.all(20),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0E0E0),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Chọn ảnh cho cây',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: _textDark,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ImageSourceOption(
+                      icon: Icons.photo_library_rounded,
+                      label: 'Thư viện',
+                      color: const Color(0xFF1976D2),
+                      onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _ImageSourceOption(
+                      icon: Icons.camera_alt_rounded,
+                      label: 'Máy ảnh',
+                      color: const Color(0xFF43A047),
+                      onTap: () => Navigator.pop(ctx, ImageSource.camera),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (source == null) return;
+
+    try {
+      final XFile? file = await picker.pickImage(
+        source: source,
+        maxWidth: 1280,
+        maxHeight: 1280,
+        imageQuality: 80,
+      );
+      if (file != null) {
+        final bytes = await file.readAsBytes();
+        final extension = file.path.split('.').last.toLowerCase();
+        final format = extension == 'png' ? 'png' : 'jpeg';
+        final base64String =
+            'data:image/$format;base64,${base64Encode(bytes)}';
+        setState(() {
+          _imageUrlController.text = base64String;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.error_outline, color: Colors.white, size: 20),
+                const SizedBox(width: 10),
+                Expanded(child: Text('Không thể chọn ảnh: $e')),
+              ],
+            ),
+            backgroundColor: const Color(0xFFE53935),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12)),
+          ),
+        );
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -63,7 +182,13 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<SpeciesBloc>()..add(const GetAllSpeciesEvent()),
-      child: BlocConsumer<PlantBloc, PlantState>(
+      child: BlocListener<SpeciesBloc, SpeciesState>(
+        listener: (context, speciesState) {
+          // Khi speciesList ve (dang edit) ma PlantBloc listener da chay truoc do
+          // voi list rong, can sync _selectedSpecies lan nua.
+          _syncSelectedSpecies(context);
+        },
+        child: BlocConsumer<PlantBloc, PlantState>(
         listener: (context, state) {
           if (state.status == PlantStatus.created) {
             context.go('/plants');
@@ -121,26 +246,16 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
 
           if (state.selectedPlant != null &&
               widget.plant == null &&
-              _selectedSpecies == null) {
+              !_formSynced) {
             _plantNameController.text = state.selectedPlant!.plantName;
             _locationController.text = state.selectedPlant!.location ?? '';
             _imageUrlController.text = state.selectedPlant!.imageUrl ?? '';
             _notesController.text = state.selectedPlant!.notes ?? '';
             _acquiredDate = state.selectedPlant!.acquiredDate;
+            _formSynced = true;
           }
 
-          if (_isEditing && state.selectedPlant != null) {
-            final plant = state.selectedPlant!;
-            if (plant.speciesId != null && _selectedSpecies == null) {
-              final speciesState = context.read<SpeciesBloc>().state;
-              final matchingSpecies = speciesState.speciesList
-                  .where((s) => s.id == plant.speciesId)
-                  .firstOrNull;
-              if (matchingSpecies != null) {
-                setState(() => _selectedSpecies = matchingSpecies);
-              }
-            }
-          }
+          _syncSelectedSpecies(context);
         },
         builder: (context, state) {
           final isLoading = state.status == PlantStatus.creating ||
@@ -224,6 +339,7 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
           );
         },
       ),
+      ),
     );
   }
 
@@ -279,14 +395,20 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
         child: _imageUrlController.text.isNotEmpty
-            ? Image.network(
-                _imageUrlController.text,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                errorBuilder: (ctx, e, st) => _buildImagePlaceholder(),
-              )
+            ? _buildNetworkOrMemoryImage(_imageUrlController.text)
             : _buildImagePlaceholder(),
       ),
+    );
+  }
+
+  Widget _buildNetworkOrMemoryImage(String url) {
+    final provider = _getImageProvider(url);
+    if (provider == null) return _buildImagePlaceholder();
+    return Image(
+      image: provider,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      errorBuilder: (ctx, e, st) => _buildImagePlaceholder(),
     );
   }
 
@@ -317,7 +439,7 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Nhập URL hình ảnh bên dưới',
+            'Hoặc chọn ảnh từ thư viện / chụp ảnh',
             style: TextStyle(
                 fontSize: 13, color: _textMuted, fontWeight: FontWeight.w500),
           ),
@@ -327,6 +449,7 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
   }
 
   Widget _buildImageUrlField() {
+    final hasImage = _imageUrlController.text.isNotEmpty;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -339,43 +462,79 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
           ),
         ],
       ),
-      child: TextFormField(
-        controller: _imageUrlController,
-        keyboardType: TextInputType.url,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          labelText: 'URL Hình ảnh',
-          hintText: 'https://example.com/plant.jpg',
-          prefixIcon: Container(
-            padding: const EdgeInsets.all(12),
-            child: const Icon(Icons.image_outlined, color: _primaryGreen),
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Expanded(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: _pickImage,
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F5E9),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.photo_library_rounded,
+                          color: _primaryGreen, size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                        hasImage ? 'Đổi ảnh' : 'Chọn ảnh',
+                        style: const TextStyle(
+                          color: _primaryGreen,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
-          suffixIcon: _imageUrlController.text.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.clear_rounded, color: _textMuted),
-                  onPressed: () {
-                    _imageUrlController.clear();
-                    setState(() {});
-                  },
-                )
-              : null,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: _primaryGreen, width: 1.5),
-          ),
-          filled: true,
-          fillColor: Colors.white,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        ),
+          if (hasImage) ...[
+            const SizedBox(width: 10),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  _imageUrlController.clear();
+                  setState(() {});
+                },
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFEBEE),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.delete_outline_rounded,
+                          color: Color(0xFFE53935), size: 20),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Xóa ảnh',
+                        style: TextStyle(
+                          color: Color(0xFFE53935),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -589,6 +748,25 @@ class _AddEditPlantPageState extends State<AddEditPlantPage> {
       }
     }
   }
+
+  // Tu dong chon species neu dang edit. Duoc goi tu ca PlantBloc va SpeciesBloc listener
+  // de cover ca truong hop speciesList ve sau khi selectedPlant da co.
+  void _syncSelectedSpecies(BuildContext context) {
+    if (!_isEditing) return;
+    if (_selectedSpecies != null) return;
+
+    final plant = context.read<PlantBloc>().state.selectedPlant;
+    if (plant?.speciesId == null) return;
+
+    final speciesList = context.read<SpeciesBloc>().state.speciesList;
+    if (speciesList.isEmpty) return;
+
+    final match =
+        speciesList.where((s) => s.id == plant!.speciesId).firstOrNull;
+    if (match != null) {
+      setState(() => _selectedSpecies = match);
+    }
+  }
 }
 
 class _ModernTextField extends StatelessWidget {
@@ -740,6 +918,54 @@ class _ModernSubmitButtonState extends State<_ModernSubmitButton> {
                       ],
                     ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ImageSourceOption extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ImageSourceOption({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: color, size: 32),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -23,6 +23,11 @@ class PlantInfoCard extends StatelessWidget {
             ),
             const Divider(),
             _InfoRow(
+              icon: Icons.local_florist,
+              label: 'Loài cây',
+              value: plant.speciesName ?? 'Không có',
+            ),
+            _InfoRow(
               icon: Icons.location_on,
               label: 'Vị trí',
               value: plant.location ?? 'Không có',
@@ -38,78 +43,6 @@ class PlantInfoCard extends StatelessWidget {
               icon: Icons.access_time,
               label: 'Ngày tạo',
               value: formatDate(plant.createdAt),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class PlantHealthCard extends StatelessWidget {
-  final Plant plant;
-  const PlantHealthCard({super.key, required this.plant});
-
-  @override
-  Widget build(BuildContext context) {
-    final health = plant.currentHealthScore ?? 0;
-    final color = getHealthColor(health);
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Sức khỏe',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.favorite, color: color, size: 20),
-                      const SizedBox(width: 6),
-                      Text(
-                        '$health%',
-                        style: TextStyle(
-                          color: color,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: health / 100,
-                minHeight: 12,
-                backgroundColor: Colors.grey[200],
-                valueColor: AlwaysStoppedAnimation<Color>(color),
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              getHealthDescription(health),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey[600],
-                  ),
             ),
           ],
         ),

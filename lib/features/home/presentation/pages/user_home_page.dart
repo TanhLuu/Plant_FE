@@ -745,17 +745,8 @@ class _PlantCard extends StatefulWidget {
 class _PlantCardState extends State<_PlantCard> {
   bool _isPressed = false;
 
-  Color _getHealthColor(int health) {
-    if (health >= 80) return const Color(0xFF43A047);
-    if (health >= 50) return const Color(0xFFFF9800);
-    return const Color(0xFFE53935);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final health = widget.plant.currentHealthScore ?? 0;
-    final healthColor = _getHealthColor(health);
-
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
       onTapUp: (_) => setState(() => _isPressed = false),
@@ -803,38 +794,6 @@ class _PlantCardState extends State<_PlantCard> {
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 4),
-              if (widget.plant.currentHealthScore != null)
-                Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFEEEEEE),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: health / 100,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: healthColor,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '$health%',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: healthColor,
-                      ),
-                    ),
-                  ],
-                ),
             ],
           ),
         ),

@@ -5,6 +5,7 @@ import '../../domain/entities/plant_entity.dart';
 import '../bloc/plant_bloc.dart';
 import '../bloc/plant_event.dart';
 import '../bloc/plant_state.dart';
+import '../utils/plant_image_utils.dart';
 
 const _primaryGreen = Color(0xFF2E7D32);
 const _surfaceLight = Color(0xFFF5F7FA);
@@ -315,16 +316,8 @@ class _PlantCardItem extends StatefulWidget {
 class _PlantCardItemState extends State<_PlantCardItem> {
   bool _isPressed = false;
 
-  Color _getHealthColor(int health) {
-    if (health >= 80) return const Color(0xFF43A047);
-    if (health >= 50) return const Color(0xFFFF9800);
-    return const Color(0xFFE53935);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final health = widget.plant.currentHealthScore ?? 0;
-    final healthColor = _getHealthColor(health);
     final nextWatering = widget.plant.nextWateringAt;
     final isOverdue = nextWatering != null && nextWatering.isBefore(DateTime.now());
 
@@ -380,10 +373,10 @@ class _PlantCardItemState extends State<_PlantCardItem> {
                   child: widget.plant.imageUrl != null
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(18),
-                          child: Image.network(
-                            widget.plant.imageUrl!,
+                          child: PlantSafeImage(
+                            url: widget.plant.imageUrl,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
+                            fallback: const Icon(
                                 Icons.eco_rounded,
                                 color: Colors.white,
                                 size: 32),
@@ -421,68 +414,24 @@ class _PlantCardItemState extends State<_PlantCardItem> {
                         ),
                       ],
                       const SizedBox(height: 8),
-                      // Health Bar
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      width: 50,
-                                      height: 6,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFEEEEEE),
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                      child: FractionallySizedBox(
-                                        alignment: Alignment.centerLeft,
-                                        widthFactor: health / 100,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: healthColor,
-                                            borderRadius: BorderRadius.circular(6),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      '$health%',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        color: healthColor,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                if (widget.plant.location != null) ...[
-                                  const SizedBox(height: 6),
-                                  Row(
-                                    children: [
-                                      Icon(Icons.location_on_outlined,
-                                          size: 12, color: _textMuted.withValues(alpha: 0.6)),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        widget.plant.location!,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: _textMuted.withValues(alpha: 0.6),
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ],
+                      if (widget.plant.location != null) ...[
+                        Row(
+                          children: [
+                            Icon(Icons.location_on_outlined,
+                                size: 12, color: _textMuted.withValues(alpha: 0.6)),
+                            const SizedBox(width: 4),
+                            Text(
+                              widget.plant.location!,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: _textMuted.withValues(alpha: 0.6),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
-                      ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

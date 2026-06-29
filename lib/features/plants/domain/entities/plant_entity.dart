@@ -8,7 +8,6 @@ class Plant extends Equatable {
   final String plantName;
   final String? location;
   final DateTime? acquiredDate;
-  final int? currentHealthScore;
   final DateTime? lastWateredAt;
   final DateTime? lastFertilizedAt;
   final DateTime? nextWateringAt;
@@ -25,7 +24,6 @@ class Plant extends Equatable {
     required this.plantName,
     this.location,
     this.acquiredDate,
-    this.currentHealthScore,
     this.lastWateredAt,
     this.lastFertilizedAt,
     this.nextWateringAt,
@@ -44,7 +42,6 @@ class Plant extends Equatable {
         plantName,
         location,
         acquiredDate,
-        currentHealthScore,
         lastWateredAt,
         lastFertilizedAt,
         nextWateringAt,

@@ -96,8 +96,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                 children: [
                   PlantInfoCard(plant: plant),
                   const SizedBox(height: 16),
-                  PlantHealthCard(plant: plant),
-                  const SizedBox(height: 16),
                   PlantCareInfoCard(plant: plant),
                   if (plant.notes != null && plant.notes!.isNotEmpty) ...[
                     const SizedBox(height: 16),

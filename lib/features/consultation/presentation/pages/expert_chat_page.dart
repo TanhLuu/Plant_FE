@@ -127,20 +127,58 @@ class _ExpertChatPageState extends State<ExpertChatPage> {
     final picker = ImagePicker();
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      builder: (ctx) => SafeArea(
-        child: Wrap(
-          children: [
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: const Text('Thư viện ảnh'),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_camera),
-              title: const Text('Máy ảnh'),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
-            ),
-          ],
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        padding: const EdgeInsets.all(20),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0E0E0),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Chọn ảnh đính kèm',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: _ImageSourceOption(
+                      icon: Icons.photo_library_rounded,
+                      label: 'Thư viện',
+                      color: const Color(0xFF1976D2),
+                      onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _ImageSourceOption(
+                      icon: Icons.camera_alt_rounded,
+                      label: 'Máy ảnh',
+                      color: const Color(0xFF43A047),
+                      onTap: () => Navigator.pop(ctx, ImageSource.camera),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
         ),
       ),
     );
@@ -149,16 +187,21 @@ class _ExpertChatPageState extends State<ExpertChatPage> {
 
     try {
       final file = await picker.pickImage(
-          source: source, maxWidth: 800, maxHeight: 800, imageQuality: 75);
+          source: source, maxWidth: 1024, maxHeight: 1024, imageQuality: 75);
       if (file != null && mounted) {
-        // TODO: Upload ảnh lên server để lấy URL, sau đó truyền attachmentUrl.
-        // Hiện tại hiển thị snackbar thông báo chức năng này cần upload service.
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Gửi ảnh cần cấu hình upload service. Vui lòng gửi văn bản mô tả ảnh.'),
-          ),
-        );
+        final bytes = await file.readAsBytes();
+        final extension = file.path.split('.').last.toLowerCase();
+        final format = extension == 'png' ? 'png' : 'jpeg';
+        final base64String =
+            'data:image/$format;base64,${base64Encode(bytes)}';
+
+        _chatBloc.add(SendChatMessage(
+          consultationId: widget.consultationId,
+          content: 'Đã gửi một ảnh',
+          attachmentUrl: base64String,
+          senderUserId: _currentUserId,
+        ));
+        _scrollToBottom();
       }
     } catch (e) {
       if (mounted) {
@@ -563,6 +606,54 @@ class _ExpertChatPageState extends State<ExpertChatPage> {
                     onPressed: _sendTextMessage,
                   ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ImageSourceOption extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _ImageSourceOption({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: color, size: 32),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
