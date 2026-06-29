@@ -26,13 +26,4 @@ class ChatMessage {
     if (value is String) return DateTime.parse(value);
     return DateTime.now();
   }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'message': message,
-      'timestamp': timestamp.toIso8601String(),
-      'isUser': isUser,
-    };
-  }
 }

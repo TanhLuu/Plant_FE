@@ -49,14 +49,7 @@ class ApiConstants {
   static String expertAccept(int id) => '/api/expert/$id/accept';
   static String expertComplete(int id) => '/api/expert/$id/complete';
 
-  // ============ AI ANALYSIS ENDPOINTS ============
-  static String aiAnalyze(int plantId) => '/api/ai-analysis/plant/$plantId/analyze';
-  static String aiLatest(int plantId) => '/api/ai-analysis/plant/$plantId/latest';
-  static String aiHistory(int plantId) => '/api/ai-analysis/plant/$plantId/history';
-
   // ============ AI ASSISTANT ENDPOINTS ============
-  static const String aiStats = '/api/ai-assistant/stats';
-  static const String aiSchedule = '/api/ai-assistant/schedule';
   static const String aiChat = '/api/ai-assistant/chat';
   static const String aiChatClear = '/api/ai-assistant/chat/clear';
 

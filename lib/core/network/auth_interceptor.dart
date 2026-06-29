@@ -38,9 +38,14 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode == 401) {
+    if (err.response?.statusCode == 401 && !err.requestOptions.path.contains('/auth/')) {
       final refreshed = await _refreshToken();
       if (refreshed) {
+        // Update the Authorization header in requestOptions
+        final newToken = await secureStorage.read(key: AppConstants.accessTokenKey);
+        if (newToken != null) {
+          err.requestOptions.headers['Authorization'] = 'Bearer $newToken';
+        }
         final retryResponse = await dio.fetch(err.requestOptions);
         return handler.resolve(retryResponse);
       }

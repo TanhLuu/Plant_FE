@@ -64,9 +64,7 @@ class AIChatBloc extends Bloc<AIChatEvent, AIChatState> {
   }
 
   void _onClearChat(ClearChatEvent event, Emitter<AIChatState> emit) async {
-    // Gọi API xóa server trước
     await repository.clearChatHistory();
-    // Sau đó clear local
     emit(const AIChatState());
   }
 }

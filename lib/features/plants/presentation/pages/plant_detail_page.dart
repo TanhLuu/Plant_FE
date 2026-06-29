@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:plant_care_flutter/features/ai_analysis/presentation/bloc/ai_analysis_bloc.dart';
-import 'package:plant_care_flutter/features/ai_analysis/presentation/bloc/ai_analysis_event.dart';
-import 'package:plant_care_flutter/features/ai_analysis/presentation/bloc/ai_analysis_state.dart';
 import 'package:plant_care_flutter/features/plants/domain/entities/plant_entity.dart';
 import 'package:plant_care_flutter/features/plants/presentation/bloc/plant_bloc.dart';
 import 'package:plant_care_flutter/features/plants/presentation/bloc/plant_event.dart';
 import 'package:plant_care_flutter/features/plants/presentation/bloc/plant_state.dart';
-import 'package:plant_care_flutter/features/plants/presentation/pages/plant_detail/widgets/ai_analysis_section.dart';
 import 'package:plant_care_flutter/features/plants/presentation/pages/plant_detail/widgets/plant_action_menu.dart';
 import 'package:plant_care_flutter/features/plants/presentation/pages/plant_detail/widgets/plant_detail_app_bar.dart';
 import 'package:plant_care_flutter/features/plants/presentation/pages/plant_detail/widgets/plant_info_cards.dart';
@@ -41,25 +37,13 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
   Widget build(BuildContext context) {
     final id = widget.plant?.id ?? widget.plantId ?? 0;
 
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (_) => getIt<AIAnalysisBloc>()..add(GetAnalysisHistoryEvent(id)),
-        ),
-        BlocProvider(
-          create: (_) => getIt<SymptomBloc>()
-            ..add(GetAllSymptomsEvent())
-            ..add(GetPlantSymptomsEvent(id)),
-        ),
-      ],
+    return BlocProvider(
+      create: (_) => getIt<SymptomBloc>()
+        ..add(GetAllSymptomsEvent())
+        ..add(GetPlantSymptomsEvent(id)),
       child: BlocConsumer<PlantBloc, PlantState>(
         listener: _onPlantStateChanged,
-        builder: (context, state) {
-          return BlocListener<AIAnalysisBloc, AIAnalysisState>(
-            listener: (blocContext, aiState) => _onAnalysisStateChanged(blocContext, state, aiState),
-            child: _buildContent(context, state),
-          );
-        },
+        builder: (context, state) => _buildContent(context, state),
       ),
     );
   }
@@ -74,18 +58,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
       _showSnack(context, 'Đã ghi nhận bón phân!', Colors.green);
     } else if (state.status == PlantStatus.error && state.errorMessage != null) {
       _showSnack(context, state.errorMessage!, Colors.red);
-    }
-  }
-
-  void _onAnalysisStateChanged(BuildContext context, PlantState state, AIAnalysisState aiState) {
-    if (aiState.status == AIAnalysisStatus.success && aiState.latestAnalysis != null) {
-      final plantId = state.selectedPlant?.id ?? widget.plantId;
-      if (plantId != null) {
-        context.read<PlantBloc>().add(GetPlantByIdEvent(plantId));
-      }
-      showAnalysisResult(context, aiState.latestAnalysis!);
-    } else if (aiState.status == AIAnalysisStatus.error) {
-      _showSnack(context, aiState.errorMessage ?? 'Phân tích thất bại', Colors.red);
     }
   }
 
@@ -131,8 +103,6 @@ class _PlantDetailPageState extends State<PlantDetailPage> {
                     const SizedBox(height: 16),
                     PlantNotesCard(notes: plant.notes!),
                   ],
-                  const SizedBox(height: 16),
-                  AIAnalysisSection(plantId: plant.id),
                   const SizedBox(height: 16),
                   SymptomSection(plantId: plant.id),
                   const SizedBox(height: 100),

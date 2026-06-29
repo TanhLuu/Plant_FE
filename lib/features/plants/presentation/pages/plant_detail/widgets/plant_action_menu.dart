@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:plant_care_flutter/features/ai_analysis/presentation/bloc/ai_analysis_bloc.dart';
-import 'package:plant_care_flutter/features/ai_analysis/presentation/bloc/ai_analysis_event.dart';
-import 'package:plant_care_flutter/features/ai_analysis/presentation/bloc/ai_analysis_state.dart';
+import 'package:go_router/go_router.dart';
 import 'package:plant_care_flutter/features/plants/domain/entities/plant_entity.dart';
 import 'package:plant_care_flutter/features/plants/presentation/bloc/plant_bloc.dart';
 import 'package:plant_care_flutter/features/plants/presentation/bloc/plant_event.dart';
@@ -24,103 +22,96 @@ class _PlantActionMenuState extends State<PlantActionMenu> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AIAnalysisBloc, AIAnalysisState>(
-      builder: (context, aiState) {
-        return Stack(
-          alignment: Alignment.bottomRight,
-          clipBehavior: Clip.none,
+    return Stack(
+      alignment: Alignment.bottomRight,
+      clipBehavior: Clip.none,
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOut,
-                  child: _menuOpen
-                      ? Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              BlocBuilder<PlantBloc, PlantState>(
-                                builder: (context, state) => Column(
-                                  children: [
-                                    _MenuItem(
-                                      icon: Icons.water_drop,
-                                      color: Colors.blue,
-                                      label: 'Tưới cây',
-                                      loading: state.status == PlantStatus.watering,
-                                      onTap: state.status == PlantStatus.watering
-                                          ? () {}
-                                          : () {
-                                              setState(() => _menuOpen = false);
-                                              _water(context);
-                                            },
-                                    ),
-                                    const SizedBox(height: 10),
-                                    _MenuItem(
-                                      icon: Icons.eco,
-                                      color: Colors.green,
-                                      label: 'Bón phân',
-                                      loading: state.status == PlantStatus.fertilizing,
-                                      onTap: state.status == PlantStatus.fertilizing
-                                          ? () {}
-                                          : () {
-                                              setState(() => _menuOpen = false);
-                                              _fertilize(context);
-                                            },
-                                    ),
-                                  ],
+            AnimatedSize(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              child: _menuOpen
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          BlocBuilder<PlantBloc, PlantState>(
+                            builder: (context, state) => Column(
+                              children: [
+                                _MenuItem(
+                                  icon: Icons.water_drop,
+                                  color: Colors.blue,
+                                  label: 'Tưới cây',
+                                  loading: state.status == PlantStatus.watering,
+                                  onTap: state.status == PlantStatus.watering
+                                      ? () {}
+                                      : () {
+                                          setState(() => _menuOpen = false);
+                                          _water(context);
+                                        },
                                 ),
-                              ),
-                              const SizedBox(height: 10),
-                              _MenuItem(
-                                icon: Icons.medical_services,
-                                color: Colors.orange,
-                                label: 'Ghi nhận triệu chứng',
-                                onTap: () {
-                                  setState(() => _menuOpen = false);
-                                  _showRecordSymptom(context);
-                                },
-                              ),
-                              const SizedBox(height: 10),
-                              _MenuItem(
-                                icon: Icons.psychology,
-                                color: Colors.purple,
-                                label: 'Phân tích AI',
-                                loading: aiState.status == AIAnalysisStatus.loading,
-                                onTap: aiState.status == AIAnalysisStatus.loading
-                                    ? () {}
-                                    : () {
-                                        setState(() => _menuOpen = false);
-                                        _analyze(context);
-                                      },
-                              ),
-                            ],
+                                const SizedBox(height: 10),
+                                _MenuItem(
+                                  icon: Icons.eco,
+                                  color: Colors.green,
+                                  label: 'Bón phân',
+                                  loading: state.status == PlantStatus.fertilizing,
+                                  onTap: state.status == PlantStatus.fertilizing
+                                      ? () {}
+                                      : () {
+                                          setState(() => _menuOpen = false);
+                                          _fertilize(context);
+                                        },
+                                ),
+                              ],
+                            ),
                           ),
-                        )
-                      : const SizedBox.shrink(),
+                          const SizedBox(height: 10),
+                          _MenuItem(
+                            icon: Icons.medical_services,
+                            color: Colors.orange,
+                            label: 'Ghi nhận triệu chứng',
+                            onTap: () {
+                              setState(() => _menuOpen = false);
+                              _showRecordSymptom(context);
+                            },
+                          ),
+                          const SizedBox(height: 10),
+                          _MenuItem(
+                            icon: Icons.psychology,
+                            color: Colors.purple,
+                            label: 'Hỏi AI',
+                            onTap: () {
+                              setState(() => _menuOpen = false);
+                              _openAIChat(context);
+                            },
+                          ),
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            FloatingActionButton(
+              heroTag: 'main-fab',
+              onPressed: () => setState(() => _menuOpen = !_menuOpen),
+              backgroundColor: _menuOpen ? Colors.grey.shade700 : Colors.blue,
+              child: AnimatedRotation(
+                duration: const Duration(milliseconds: 250),
+                turns: _menuOpen ? 0.125 : 0,
+                child: Icon(
+                  _menuOpen ? Icons.close : Icons.water_drop,
+                  color: Colors.white,
                 ),
-                FloatingActionButton(
-                  heroTag: 'main-fab',
-                  onPressed: () => setState(() => _menuOpen = !_menuOpen),
-                  backgroundColor: _menuOpen ? Colors.grey.shade700 : Colors.blue,
-                  child: AnimatedRotation(
-                    duration: const Duration(milliseconds: 250),
-                    turns: _menuOpen ? 0.125 : 0,
-                    child: Icon(
-                      _menuOpen ? Icons.close : Icons.water_drop,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
-        );
-      },
+        ),
+      ],
     );
   }
 
@@ -132,8 +123,8 @@ class _PlantActionMenuState extends State<PlantActionMenu> {
     context.read<PlantBloc>().add(FertilizePlantEvent(widget.plant.id));
   }
 
-  void _analyze(BuildContext context) {
-    context.read<AIAnalysisBloc>().add(AnalyzePlantEvent(widget.plant.id));
+  void _openAIChat(BuildContext context) {
+    context.go('/ai-chat');
   }
 
   void _showRecordSymptom(BuildContext context) {

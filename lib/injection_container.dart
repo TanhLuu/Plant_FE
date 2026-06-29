@@ -30,11 +30,6 @@ import 'features/species/data/repositories/species_repository_impl.dart';
 import 'features/species/domain/repositories/species_repository.dart';
 import 'features/species/domain/usecases/species_usecases.dart';
 import 'features/species/presentation/bloc/species_bloc.dart';
-import 'features/ai_analysis/data/datasources/ai_analysis_remote_datasource.dart';
-import 'features/ai_analysis/data/repositories/ai_analysis_repository_impl.dart';
-import 'features/ai_analysis/domain/repositories/ai_analysis_repository.dart';
-import 'features/ai_analysis/domain/usecases/ai_analysis_usecases.dart';
-import 'features/ai_analysis/presentation/bloc/ai_analysis_bloc.dart';
 import 'features/symptom/data/datasources/symptom_remote_datasource.dart';
 import 'features/symptom/data/repositories/symptom_repository_impl.dart';
 import 'features/symptom/domain/repositories/symptom_repository.dart';
@@ -186,26 +181,6 @@ Future<void> initDependencies() async {
       getAllSpeciesUseCase: getIt(),
       getSpeciesByIdUseCase: getIt(),
     ),
-  );
-
-  // AI Analysis Feature - Data Sources
-  getIt.registerLazySingleton<AIAnalysisRemoteDataSource>(
-    () => AIAnalysisRemoteDataSourceImpl(apiClient: getIt()),
-  );
-
-  // AI Analysis Feature - Repository
-  getIt.registerLazySingleton<AIAnalysisRepository>(
-    () => AIAnalysisRepositoryImpl(remoteDataSource: getIt()),
-  );
-
-  // AI Analysis Feature - Use Cases
-  getIt.registerLazySingleton(() => AnalyzePlantUseCase(getIt()));
-  getIt.registerLazySingleton(() => GetLatestAnalysisUseCase(getIt()));
-  getIt.registerLazySingleton(() => GetAnalysisHistoryUseCase(getIt()));
-
-  // AI Analysis Feature - BLoC
-  getIt.registerFactory<AIAnalysisBloc>(
-    () => AIAnalysisBloc(repository: getIt()),
   );
 
   // Symptom Feature - Data Sources
