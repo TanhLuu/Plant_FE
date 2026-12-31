@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   apk:
@@ -53,11 +53,53 @@ jobs:
         with:
           name: PlantCare
           path: PlantCare.apk
-      - name: Publish the release
-        if: github.ref_type == 'tag'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" PlantCare.apk --verify-tag --title "PlantCare $GITHUB_REF_NAME" --notes-file .github/release-notes.md
       - name: Remove the signing key
         if: always()
         run: rm -f android/upload-keystore.jks android/key.properties
+
+  # A release build can crash on start even when all tests pass, so it has to open on a device first.
+  try-out:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PlantCare
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: |
+            adb install PlantCare.apk
+            adb shell am start -W -n io.github.tanhluu.plantcare/com.example.plant_flutter.MainActivity
+            sleep 25
+            adb exec-out screencap -p > screen.png
+            adb logcat -d -s AndroidRuntime:E flutter:V
+            adb shell pidof io.github.tanhluu.plantcare
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshot
+          path: screen.png
+
+  publish:
+    needs: try-out
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: PlantCare
+      - run: gh release create "$GITHUB_REF_NAME" PlantCare.apk --verify-tag --title "PlantCare $GITHUB_REF_NAME" --notes-file .github/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
