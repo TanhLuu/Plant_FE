@@ -91,7 +91,7 @@ class _RecordSymptomSheetState extends State<RecordSymptomSheet> {
                   const Center(child: CircularProgressIndicator())
                 else
                   DropdownButtonFormField<Symptom>(
-                    value: _selectedSymptom,
+                    initialValue: _selectedSymptom,
                     decoration: InputDecoration(
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -111,7 +111,7 @@ class _RecordSymptomSheetState extends State<RecordSymptomSheet> {
                 const Text('Mức độ nghiêm trọng', style: TextStyle(fontWeight: FontWeight.w500)),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<SeverityLevel>(
-                  value: _selectedSeverity,
+                  initialValue: _selectedSeverity,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),

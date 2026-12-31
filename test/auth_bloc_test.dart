@@ -6,7 +6,6 @@ import 'package:plant_care_flutter/core/constants/role_constants.dart';
 import 'package:plant_care_flutter/core/errors/failures.dart';
 import 'package:plant_care_flutter/features/auth/data/models/auth_models.dart';
 import 'package:plant_care_flutter/features/auth/data/datasources/auth_local_datasource.dart';
-import 'package:plant_care_flutter/features/auth/domain/repositories/auth_repository.dart';
 import 'package:plant_care_flutter/features/auth/domain/usecases/login_usecase.dart';
 import 'package:plant_care_flutter/features/auth/domain/usecases/register_usecase.dart';
 import 'package:plant_care_flutter/features/auth/domain/usecases/logout_usecase.dart';

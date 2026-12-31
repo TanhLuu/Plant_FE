@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:plant_care_flutter/features/plants/domain/entities/plant_entity.dart';
 import 'package:plant_care_flutter/features/symptom/domain/entities/symptom_entity.dart';
 import 'package:plant_care_flutter/features/symptom/presentation/bloc/symptom_bloc.dart';
 

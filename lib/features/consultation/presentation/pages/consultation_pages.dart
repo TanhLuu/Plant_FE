@@ -149,7 +149,7 @@ class _ConsultationListPageState extends State<ConsultationListPage>
                         physics: const NeverScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
                         itemCount: state.consultations.length,
-                        separatorBuilder: (_, _2) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           return _ConsultationCard(
                             consultation: state.consultations[index],
@@ -915,7 +915,7 @@ class _CreateConsultationPageState extends State<CreateConsultationPage> {
         ],
       ),
       child: DropdownButtonFormField<int>(
-        value: _selectedPlantId,
+        initialValue: _selectedPlantId,
         decoration: InputDecoration(
           prefixIcon: Container(
             padding: const EdgeInsets.all(10),

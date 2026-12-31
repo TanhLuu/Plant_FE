@@ -1,10 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../constants/api_constants.dart';
 import '../constants/app_constants.dart';
 
+/// Adds the access token to requests and renews it when it has expired.
 class AuthInterceptor extends Interceptor {
+  static const _retried = 'retried';
+
   final Dio dio;
   final FlutterSecureStorage secureStorage;
+
+  Future<String?>? _refreshing;
 
   AuthInterceptor({
     required this.dio,
@@ -16,17 +22,13 @@ class AuthInterceptor extends Interceptor {
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final excludedPaths = [
-      '/api/auth/login',
-      '/api/auth/register',
-      '/api/auth/refresh',
+    const withoutToken = [
+      ApiConstants.authLogin,
+      ApiConstants.authRegister,
+      ApiConstants.authRefresh,
     ];
 
-    final isExcluded = excludedPaths.any(
-      (path) => options.path.contains(path),
-    );
-
-    if (!isExcluded) {
+    if (!withoutToken.contains(options.path)) {
       final token = await secureStorage.read(key: AppConstants.accessTokenKey);
       if (token != null) {
         options.headers['Authorization'] = 'Bearer $token';
@@ -38,46 +40,60 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response?.statusCode == 401 && !err.requestOptions.path.contains('/auth/')) {
-      final refreshed = await _refreshToken();
-      if (refreshed) {
-        // Update the Authorization header in requestOptions
-        final newToken = await secureStorage.read(key: AppConstants.accessTokenKey);
-        if (newToken != null) {
-          err.requestOptions.headers['Authorization'] = 'Bearer $newToken';
-        }
-        final retryResponse = await dio.fetch(err.requestOptions);
-        return handler.resolve(retryResponse);
-      }
+    final request = err.requestOptions;
+    final canRetry = err.response?.statusCode == 401 &&
+        !request.path.contains('/auth/') &&
+        request.extra[_retried] != true;
+    if (!canRetry) return handler.next(err);
+
+    final token = await _refreshAccessToken();
+    if (token == null) return handler.next(err);
+
+    request.extra[_retried] = true;
+    request.headers['Authorization'] = 'Bearer $token';
+    try {
+      handler.resolve(await dio.fetch(request));
+    } on DioException catch (retryError) {
+      handler.next(retryError);
     }
-    handler.next(err);
   }
 
-  Future<bool> _refreshToken() async {
-    try {
-      final refreshToken = await secureStorage.read(
-        key: AppConstants.refreshTokenKey,
-      );
-      if (refreshToken == null) return false;
+  /// A refresh token works once, so requests that fail together share one refresh.
+  Future<String?> _refreshAccessToken() {
+    return _refreshing ??=
+        _requestNewTokens().whenComplete(() => _refreshing = null);
+  }
 
+  Future<String?> _requestNewTokens() async {
+    final refreshToken =
+        await secureStorage.read(key: AppConstants.refreshTokenKey);
+    if (refreshToken == null) return null;
+
+    try {
       final response = await dio.post(
-        '/api/auth/refresh',
+        ApiConstants.authRefresh,
         data: {'refreshToken': refreshToken},
       );
+      final tokens = response.data['data'] as Map<String, dynamic>;
+      final accessToken = tokens['accessToken'] as String;
 
-      if (response.statusCode == 200) {
-        final data = response.data['data'];
-        await secureStorage.write(
-          key: AppConstants.accessTokenKey,
-          value: data['accessToken'],
-        );
-        await secureStorage.write(
-          key: AppConstants.refreshTokenKey,
-          value: data['refreshToken'],
-        );
-        return true;
+      await secureStorage.write(
+        key: AppConstants.accessTokenKey,
+        value: accessToken,
+      );
+      await secureStorage.write(
+        key: AppConstants.refreshTokenKey,
+        value: tokens['refreshToken'] as String,
+      );
+      return accessToken;
+    } on DioException catch (e) {
+      // Only a refusal ends the session; a lost connection does not.
+      final status = e.response?.statusCode;
+      if (status == 400 || status == 401) {
+        await secureStorage.delete(key: AppConstants.accessTokenKey);
+        await secureStorage.delete(key: AppConstants.refreshTokenKey);
       }
-    } catch (_) {}
-    return false;
+      return null;
+    }
   }
 }

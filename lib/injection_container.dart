@@ -1,6 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 
+import 'core/constants/api_constants.dart';
 import 'core/network/api_client.dart';
 import 'features/auth/data/datasources/auth_local_datasource.dart';
 import 'features/auth/data/datasources/auth_remote_datasource.dart';
@@ -249,8 +250,7 @@ Future<void> initDependencies() async {
   // Chat SignalR Service (singleton - giữ kết nối WS ổn định)
   getIt.registerLazySingleton<ChatSignalRService>(
     () => ChatSignalRService(
-      // Thay 'YOUR_GATEWAY_IP:PORT' bằng địa chỉ Gateway thực tế
-      'http://10.0.2.2:52020/hubs/chat',
+      ApiConstants.chatHub,
     ),
   );
 
@@ -279,7 +279,7 @@ Future<void> initDependencies() async {
 
   // Notification SignalR Service
   getIt.registerLazySingleton<NotificationSignalRService>(
-    () => NotificationSignalRService('http://10.0.2.2:52020/hubs/notification'),
+    () => NotificationSignalRService(ApiConstants.notificationHub),
   );
 
   // Notification Feature - Repository

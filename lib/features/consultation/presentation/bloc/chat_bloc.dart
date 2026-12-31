@@ -43,7 +43,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       // 2. Đăng ký callback nhận tin nhắn mới
       //    Kiểm tra isClosed để tránh gọi vào bloc đã bị đóng
       _signalRService.onMessageReceived = (messageJson) {
-        print("[ChatBloc] onMessageReceived callback called, isClosed=$isClosed");
         if (!isClosed) {
           add(MessageReceived(messageJson: messageJson));
         }
@@ -53,7 +52,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           add(ChatConnectionStateChanged(isConnected: isConnected));
         }
       };
-      print("[ChatBloc] Callbacks registered on ChatSignalRService");
 
       // 3. Kết nối SignalR và tham gia phòng chat
       await _signalRService.connect(event.token);
@@ -140,8 +138,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           isSending: false,
         ));
       }
-    } catch (e) {
-      print("[ChatBloc] _onSendChatMessage error: $e");
+    } catch (_) {
       // Khi lỗi: xóa tin nhắn optimistic khỏi danh sách
       if (state is ChatConnected) {
         final withoutOptimistic = (state as ChatConnected)
@@ -169,29 +166,21 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     MessageReceived event,
     Emitter<ChatState> emit,
   ) {
-    print("[ChatBloc] _onMessageReceived event fired: ${event.messageJson}");
-    if (state is! ChatConnected) {
-      print("[ChatBloc] _onMessageReceived ignored: state is not ChatConnected");
-      return;
-    }
+    if (state is! ChatConnected) return;
     final current = state as ChatConnected;
     try {
       final newMessage = ChatMessageModel.fromJson(event.messageJson);
-      print("[ChatBloc] newMessage parsed: id=${newMessage.id}, content=${newMessage.content}");
 
       // Deduplication: bỏ qua nếu message với cùng ID đã tồn tại
       // (có thể đã được thêm qua REST reload sau khi gửi)
       if (current.messages.any((m) => m.id == newMessage.id && newMessage.id > 0)) {
-        print("[ChatBloc] ReceiveMessage id=${newMessage.id} already exists, skipping duplicate");
         return;
       }
 
       final updatedMessages = [...current.messages, newMessage];
       emit(current.copyWith(messages: updatedMessages));
-      print("[ChatBloc] emitted updated state with ${updatedMessages.length} messages");
-    } catch (e, stack) {
-      print("[ChatBloc] Error parsing ChatMessageModel or emitting state: $e");
-      print(stack);
+    } catch (_) {
+      // A malformed message must not close the conversation.
     }
   }
 

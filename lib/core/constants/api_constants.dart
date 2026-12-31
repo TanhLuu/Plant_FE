@@ -1,7 +1,12 @@
 class ApiConstants {
-  // For Android emulator, use 10.0.2.2 to access host localhost
-  // For physical device, use your actual IP address
-  static const String baseUrl = 'http://10.0.2.2:52020';
+  /// Gateway address. The default reaches the host machine from an Android emulator;
+  /// override it with `--dart-define=API_BASE_URL=https://...`.
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:52020',
+  );
+  static const String chatHub = '$baseUrl/hubs/chat';
+  static const String notificationHub = '$baseUrl/hubs/notification';
 
   // ============ AUTH ENDPOINTS ============
   static const String authLogin = '/api/auth/login';
@@ -31,7 +36,6 @@ class ApiConstants {
   // ============ CARE ENDPOINTS ============
   static String careLogs(int plantId) => '/api/care/$plantId/logs';
   static String careLogAction(int plantId) => '/api/care/$plantId/log';
-  static String careGrowth(int plantId) => '/api/care/$plantId/growth';
   static String careSymptoms(int plantId) => '/api/care/$plantId/symptoms';
   static const String careSymptomsList = '/api/care/symptoms';
 
@@ -59,27 +63,6 @@ class ApiConstants {
   static const String notificationsUnreadCount = '/api/notifications/unread/count';
   static String notificationRead(int id) => '/api/notifications/$id/read';
   static const String notificationsReadAll = '/api/notifications/read-all';
-
-  // ============ DASHBOARD ENDPOINTS ============
-  static const String dashboardUser = '/api/dashboard/user';
-  static const String dashboardAdmin = '/api/admin/stats';
-
-  // ============ ADMIN ENDPOINTS ============
-  static String adminStats() => '/api/admin/stats';
-  static String adminConsultations() => '/api/admin/consultations';
-  static String adminConsultationsPendingCount() => '/api/admin/consultations/pending/count';
-  static String adminUsers() => '/api/admin/users';
-  static String adminUserById(int id) => '/api/admin/users/$id';
-  static String adminPromoteToExpert(int id) => '/api/admin/users/$id/promote';
-  static String adminExperts() => '/api/admin/experts';
-
-  // ============ EXPERT COMPATIBILITY ENDPOINTS ============
-  static String expertConsultationsPending() => '/api/expert/requests';
-  static String expertConsultations() => '/api/expert/requests';
-  static String expertConsultationById(int id) => '/api/consultations/$id';
-  static String expertAssignConsultation(int id) => '/api/expert/$id/accept';
-  static String expertRespondConsultation(int id) => '/api/expert/$id/complete';
-  static String expertConsultationsPendingCount() => '/api/expert/requests/pending/count';
 
   // ============ HEALTH CHECK ============
   static const String health = '/api/health';

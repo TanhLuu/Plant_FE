@@ -46,7 +46,7 @@ class _ExpertChatPageState extends State<ExpertChatPage> {
   // Current user's ID to differentiate "my" messages from expert's
   int _currentUserId = 0;
   int _currentPage = 1;
-  bool _hasMoreMessages = true;
+  final bool _hasMoreMessages = true;
   late ChatBloc _chatBloc;
 
   @override

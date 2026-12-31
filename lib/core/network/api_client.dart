@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../constants/api_constants.dart';
 import '../constants/app_constants.dart';
@@ -23,12 +24,14 @@ class ApiClient {
       ),
     );
 
-    _dio.interceptors.add(LogInterceptor(
-      requestBody: true,
-      responseBody: true,
-      error: true,
-      logPrint: (obj) => print('[API_CLIENT] $obj'),
-    ));
+    // Bodies and headers hold passwords and tokens, so only the outline is logged.
+    if (kDebugMode) {
+      _dio.interceptors.add(LogInterceptor(
+        requestHeader: false,
+        responseHeader: false,
+        logPrint: (line) => debugPrint('[API] $line'),
+      ));
+    }
 
     _dio.interceptors.add(
       AuthInterceptor(
@@ -120,7 +123,10 @@ class ApiClient {
         return const NetworkException('No internet connection');
       case DioExceptionType.badResponse:
         final statusCode = error.response?.statusCode;
-        final message = error.response?.data?['message'] ?? 'Server error';
+        final body = error.response?.data;
+        final message = body is Map && body['message'] is String
+            ? body['message'] as String
+            : 'Server error';
 
         if (statusCode == 401) {
           return const UnauthorizedException();

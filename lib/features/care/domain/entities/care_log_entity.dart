@@ -28,7 +28,7 @@ class CreateCareLogParams extends Equatable {
   final String? notes;
   final DateTime? actionDate;
 
-  CreateCareLogParams({
+  const CreateCareLogParams({
     required this.actionType,
     this.notes,
     this.actionDate,

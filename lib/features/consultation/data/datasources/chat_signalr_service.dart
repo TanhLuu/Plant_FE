@@ -6,6 +6,7 @@ typedef ConnectionStateCallback = void Function(bool isConnected);
 class ChatSignalRService {
   HubConnection? _hubConnection;
   final String _hubUrl;
+  int? _consultationId;
 
   MessageCallback? onMessageReceived;
   ConnectionStateCallback? onConnectionStateChanged;
@@ -17,7 +18,6 @@ class ChatSignalRService {
 
   /// Khởi tạo và kết nối đến SignalR Hub với token xác thực
   Future<void> connect(String token) async {
-    print("[SignalR] Connecting to $_hubUrl");
     // Chỉ dừng connection cũ, KHÔNG xóa callbacks
     if (_hubConnection != null) {
       await _stopConnection();
@@ -34,68 +34,47 @@ class ChatSignalRService {
         .build();
 
     _hubConnection!.onclose(({error}) {
-      print("[SignalR] Connection closed with error: $error");
       onConnectionStateChanged?.call(false);
     });
 
     _hubConnection!.onreconnecting(({error}) {
-      print("[SignalR] Connection reconnecting: $error");
       onConnectionStateChanged?.call(false);
     });
 
-    _hubConnection!.onreconnected(({connectionId}) {
-      print("[SignalR] Connection reconnected with connectionId: $connectionId");
+    _hubConnection!.onreconnected(({connectionId}) async {
+      // The server forgets the room when the connection drops.
+      final consultationId = _consultationId;
+      if (consultationId != null) await joinConsultation(consultationId);
       onConnectionStateChanged?.call(true);
     });
 
     // Lắng nghe sự kiện "ReceiveMessage" từ server broadcast
     _hubConnection!.on('ReceiveMessage', (arguments) {
-      print("[SignalR] ReceiveMessage event triggered! arguments: $arguments");
       if (arguments != null && arguments.isNotEmpty) {
         final raw = arguments[0];
-        print("[SignalR] raw type: ${raw.runtimeType}, raw value: $raw");
         if (raw is Map) {
           final map = Map<String, dynamic>.from(raw);
           onMessageReceived?.call(map);
-        } else {
-          print("[SignalR] ReceiveMessage ignored: raw is not a Map!");
         }
-      } else {
-        print("[SignalR] ReceiveMessage ignored: arguments list is empty or null!");
       }
     });
 
-    try {
-      await _hubConnection!.start();
-      print("[SignalR] Connection successfully started! State: ${_hubConnection!.state}");
-      onConnectionStateChanged?.call(true);
-    } catch (e) {
-      print("[SignalR] Connection start failed: $e");
-      rethrow;
-    }
+    await _hubConnection!.start();
+    onConnectionStateChanged?.call(true);
   }
 
   /// Tham gia vào phòng chat của phiên tư vấn
   Future<void> joinConsultation(int consultationId) async {
-    if (!isConnected) {
-      print("[SignalR] Cannot JoinConsultation: not connected!");
-      return;
-    }
-    print("[SignalR] Invoking JoinConsultation for $consultationId");
-    try {
-      await _hubConnection!
-          .invoke('JoinConsultation', args: [consultationId]);
-      print("[SignalR] JoinConsultation invoked successfully");
-    } catch (e) {
-      print("[SignalR] JoinConsultation invoke failed: $e");
-      rethrow;
-    }
+    if (!isConnected) return;
+    await _hubConnection!
+        .invoke('JoinConsultation', args: [consultationId]);
+    _consultationId = consultationId;
   }
 
   /// Rời phòng chat của phiên tư vấn
   Future<void> leaveConsultation(int consultationId) async {
+    _consultationId = null;
     if (!isConnected) return;
-    print("[SignalR] Invoking LeaveConsultation for $consultationId");
     await _hubConnection!
         .invoke('LeaveConsultation', args: [consultationId]);
   }
@@ -104,23 +83,15 @@ class ChatSignalRService {
   Future<void> sendMessage(
       int consultationId, String content, {String? attachmentUrl}) async {
     if (!isConnected) {
-      print("[SignalR] Cannot SendMessage: not connected!");
       throw Exception('Chưa kết nối đến server chat. Vui lòng thử lại.');
     }
-    print("[SignalR] Invoking SendMessage for $consultationId: $content");
-    try {
-      await _hubConnection!.invoke('SendMessage', args: [
-        consultationId,
-        {
-          'content': content,
-          'attachmentUrl': attachmentUrl,
-        }
-      ]);
-      print("[SignalR] SendMessage invoked successfully");
-    } catch (e) {
-      print("[SignalR] SendMessage invoke failed: $e");
-      rethrow;
-    }
+    await _hubConnection!.invoke('SendMessage', args: [
+      consultationId,
+      {
+        'content': content,
+        'attachmentUrl': attachmentUrl,
+      }
+    ]);
   }
 
   /// Chỉ dừng kết nối WS, KHÔNG xóa callbacks

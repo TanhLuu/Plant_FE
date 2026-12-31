@@ -86,7 +86,7 @@ class _EditSymptomSheetState extends State<EditSymptomSheet> {
                 const Text('Chọn triệu chứng *', style: TextStyle(fontWeight: FontWeight.w500)),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<Symptom>(
-                  value: _selectedSymptom,
+                  initialValue: _selectedSymptom,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -103,7 +103,7 @@ class _EditSymptomSheetState extends State<EditSymptomSheet> {
                 const Text('Mức độ nghiêm trọng', style: TextStyle(fontWeight: FontWeight.w500)),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<SeverityLevel>(
-                  value: _selectedSeverity,
+                  initialValue: _selectedSeverity,
                   decoration: InputDecoration(
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

@@ -15,7 +15,6 @@ class AIAssistantRemoteDataSourceImpl implements AIAssistantRemoteDataSource {
 
   @override
   Future<ChatMessage> sendMessage(String message) async {
-    print('DEBUG: AIAssistantRemoteDataSource.sendMessage called with: $message');
     try {
       final response = await apiClient.post(
         ApiConstants.aiChat,
@@ -39,6 +38,6 @@ class AIAssistantRemoteDataSourceImpl implements AIAssistantRemoteDataSource {
 
   @override
   Future<void> clearChatHistory() async {
-    await apiClient.delete('${ApiConstants.aiChat}/clear');
+    await apiClient.delete(ApiConstants.aiChatClear);
   }
 }
