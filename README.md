@@ -21,7 +21,7 @@ Flutter, BLoC, GetIt, Dio, GoRouter, SignalR, flutter_secure_storage. Mỗi tín
 
 ## Chạy dự án
 
-Khởi động backend trước, sau đó:
+Cần Flutter 3.44. Khởi động backend trước, sau đó:
 
 ```bash
 flutter pub get
